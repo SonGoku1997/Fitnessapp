@@ -136,10 +136,10 @@ main{max-width:760px;margin:0 auto;padding:calc(var(--sat) + 8px) max(16px,var(-
 .seg{margin:6px 0 4px}
 .seg>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:3px;border-radius:10px;background:var(--s2)}
 .seg a,.seg button{min-height:32px;border-radius:7px;display:grid;place-items:center;padding:2px 4px;border:0;background:none;color:var(--ink);text-decoration:none;font-family:var(--cond);font-weight:700;font-size:var(--fs-co);text-transform:uppercase;letter-spacing:.05em;line-height:1.1;text-align:center;transition:background-color .2s var(--ease),box-shadow .2s var(--ease)}
-.seg a:hover,.seg button:hover{background:var(--s2);text-decoration:none}
+@media (hover:hover){.seg a:hover,.seg button:hover{background:var(--s2);text-decoration:none}}
 .seg .on,.seg .on:hover{background:var(--segon);color:var(--segink);font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 /* five segments (Training): 13 px like the iOS control, no hyphenation inside a segment */
-.seg a,.seg button{hyphens:manual}.seg.s5 a{font-size:var(--fs-sm);letter-spacing:.03em;padding:2px 1px}.seg.sub{margin-top:12px}
+.seg a,.seg button{hyphens:manual}.seg.s5 a,.seg.s5 button{font-size:var(--fs-sm);letter-spacing:.03em;padding:2px 1px}.seg.sub{margin-top:12px}
 /* hit area of 44 px on touch without making the control taller */
 .seg a,.seg button{position:relative}.seg a::after,.seg button::after{content:"";position:absolute;inset:-6px -1px}
 
@@ -271,7 +271,7 @@ button.li:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}button.l
 .hrows .rh .cap{font-size:var(--fs-xs);line-height:1.25}.hrows .rh .cap.bad{color:var(--bad);font-weight:600}
 .hrows .rh input{width:4.4rem;min-height:44px;text-align:right;font-family:var(--cond);font-weight:800;font-size:1.3rem;padding:4px 10px}
 .hrows .rh .row{gap:6px}
-.hit{min-height:44px;display:inline-flex;align-items:center;padding:0 2px}
+.hit{min-height:44px;display:inline-flex;align-items:center;padding:0 2px}button.hit{border:0;background:none}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .day .fv{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:var(--fs-sm);color:var(--mute);align-items:baseline}
 .day .fv b{font-size:var(--fs-xl);color:var(--ink);margin-right:3px}
@@ -430,10 +430,12 @@ button.e:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
 /* floating tab bar: five sections with icon and label; material = control layer */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;padding-bottom:var(--sab);background:var(--mat);-webkit-backdrop-filter:saturate(140%) blur(18px);backdrop-filter:saturate(140%) blur(18px);box-shadow:inset 0 .5px 0 var(--matb)}
 .tabs>div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:3px max(8px,var(--sar)) 2px max(8px,var(--sal))}
-.tabs a{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-height:calc(var(--tabh) - 5px);border-radius:10px;color:var(--mute);text-decoration:none;font-size:min(var(--fs-c2),12px);font-weight:600;letter-spacing:.01em;white-space:nowrap;transition:color .15s var(--ease),background-color .2s var(--ease)}
-@media (hover:hover){.tabs a:hover{text-decoration:none;color:var(--ink)}}/* no sticky hover after a tap on the iPhone */
-.tabs a svg{width:25px;height:25px}
-.tabs a.on{color:var(--acct)}
+.tabs button{width:100%;border:0;background:none;padding:0;position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-height:calc(var(--tabh) - 5px);border-radius:10px;color:var(--mute);text-decoration:none;font-size:min(var(--fs-c2),12px);font-weight:600;letter-spacing:.01em;white-space:nowrap;transition:color .15s var(--ease),background-color .2s var(--ease)}
+@media (hover:hover){.tabs button:hover{text-decoration:none;color:var(--ink)}}/* no sticky hover after a tap on the iPhone */
+.tabs button svg{width:25px;height:25px}
+.tabs button.on{color:var(--acct)}
+/* navigation bars: no text selection, magnifier or link menu on a long press (iPhone 09.12.: „öffnen, zu Lesezeichen hinzufügen“) */
+.tabs,.seg,.top{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}a[href^="#"]{-webkit-touch-callout:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tabs,.top.on{background:var(--s1)}}
 /* Reduce Transparency: opaque bars */
 @media (prefers-reduced-transparency:reduce){.tabs,.top.on,.pdock{background:var(--s1);-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -591,10 +593,10 @@ select.mv{display:block;margin-top:8px;min-height:44px;width:auto;max-width:100%
 </main>
 
 <nav class="tabs" aria-label="Navigation"><div>
-  <a href="#heute" data-v="heute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><rect x="7.5" y="13" width="4" height="4" fill="currentColor" stroke="none"/></svg>Heute</a>
-  <a href="#training" data-v="training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18M8 4v3.5M16 4v3.5"/><circle cx="12" cy="9.5" r="2"/><path d="M8 7.5l4 4.5 4-4.5M12 12v4.5M12 16.5l-2.5 4.5M12 16.5l2.5 4.5"/></svg>Training</a>
-  <a href="#ernaehrung" data-v="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a3 3 0 0 0 3 3v7M7 3v5M10 3v5M17 3c-2 2-3 5-3 8h3v10"/></svg>Ernährung</a>
-  <a href="#fortschritt" data-v="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Fortschritt</a>
+  <button data-v="heute" data-nav="#heute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><rect x="7.5" y="13" width="4" height="4" fill="currentColor" stroke="none"/></svg>Heute</button>
+  <button data-v="training" data-nav="#training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18M8 4v3.5M16 4v3.5"/><circle cx="12" cy="9.5" r="2"/><path d="M8 7.5l4 4.5 4-4.5M12 12v4.5M12 16.5l-2.5 4.5M12 16.5l2.5 4.5"/></svg>Training</button>
+  <button data-v="food" data-nav="#ernaehrung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a3 3 0 0 0 3 3v7M7 3v5M10 3v5M17 3c-2 2-3 5-3 8h3v10"/></svg>Ernährung</button>
+  <button data-v="progress" data-nav="#fortschritt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Fortschritt</button>
 </div></nav>
 
 <div class="ovl" id="player" hidden></div>
@@ -1513,7 +1515,7 @@ function vHeute(){
   (other.length?'Dazu '+other.map(s=>esc(SESS[s].k)+' · '+SESS[s].dur+' Min').join(', '):'Woche '+(ph+1)+' · '+PHASES[ph].n+(ss&&ss.kind==='cali'?' · '+PHASES[ph].r:''))+
   (PK&&PK.peak?'<br>Leistungshoch <b>'+peak()+'</b>':'')+'</p></div>'+wallWord(main?codeOf(main):'FREI')+'</section>';
  h+='<div class="go full">'+(ss?'<button class="btn" data-start="'+main+'">'+(doneOn(rk,main)?'Nochmal starten':'Training starten')+'</button><button class="btn ghost" data-sess="'+main+'">Details</button>':'<button class="btn" data-start="recovery">Mobility starten</button><span></span>')+'<button class="btn ghost ico" data-day="'+dow(d)+'" aria-label="Heute ändern">'+ic('edit')+'</button></div>';
- h+='<section class="full" aria-labelledby="ttH"><div class="sh" style="margin:0 0 4px"><h2 id="ttH">Diese Woche</h2><a href="#training/plan" class="cap hit">Ganze Woche</a></div>'+timetable(d)+'</section>';
+ h+='<section class="full" aria-labelledby="ttH"><div class="sh" style="margin:0 0 4px"><h2 id="ttH">Diese Woche</h2><button class="cap hit lnk" data-go="training/plan">Ganze Woche</button></div>'+timetable(d)+'</section>';
  const pc=(v,mx)=>Math.max(0,Math.min(100,mx?Math.round(v/mx*100):0));
  const row=(k,v,mx,unit,dec,cl)=>'<span class="r'+(cl?' '+cl:'')+'"><span class="k">'+k+'</span><span class="bar"><i style="width:'+pc(v,mx)+'%"></i></span><span class="v"><b class="nm">'+de(v,dec)+'</b><small>/ '+de(mx,dec)+' '+unit+'</small></span></span>';
  const rcap=RI.cap;
@@ -1544,7 +1546,7 @@ function timetable(d){
 const SEGS={training:[['plan','Plan'],['skills','Skills'],['einheiten','Einheiten'],['uebungen','Übungen'],['timer','Timer']],food:[['heute','Heute'],['menue','Menü'],['regeln','Hinweise']],progress:[['woche','Woche'],['koerper','Körper'],['rekorde','Rekorde'],['verlauf','Verlauf']],dna:[['profil','Profil'],['einstellungen','Einstellungen']]};
 let SEG={training:'plan',food:'heute',progress:'woche',dna:'profil'};
 const HASH={heute:'heute',training:'training',food:'ernaehrung',progress:'fortschritt',dna:'dna'};
-const segBar=v=>'<nav class="seg'+(SEGS[v].length>4?' s5':'')+'" aria-label="Bereiche"><div>'+SEGS[v].map(([k,n])=>'<a href="#'+HASH[v]+'/'+k+'"'+(SEG[v]===k?' class="on" aria-current="page"':'')+'>'+n+'</a>').join('')+'</div></nav>';
+const segBar=v=>'<nav class="seg'+(SEGS[v].length>4?' s5':'')+'" aria-label="Bereiche"><div>'+SEGS[v].map(([k,n])=>'<button data-nav="#'+HASH[v]+'/'+k+'"'+(SEG[v]===k?' class="on" aria-current="page"':'')+'>'+n+'</button>').join('')+'</div></nav>';
 function rhrBase(exclude){const k=Object.keys(S.rhr).filter(x=>x!==exclude&&x<exclude).sort().slice(-7);if(k.length<3)return null;return k.reduce((a,x)=>a+S.rhr[x],0)/k.length}
 /* what the resting pulse of a day means: a short status (Heute) and the explanation (Körper). The baseline needs 3 earlier mornings. */
 const RHRHI=100;
@@ -2309,7 +2311,7 @@ function render(){
  if(r==='timer')SEG.training='timer';/* old link to the former Timer tab */
  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+cur);
  $('#navT').textContent=VT[cur];$('#navBack').hidden=cur!=='dna';
- document.querySelectorAll('.tabs a').forEach(a=>{const on=a.dataset.v===cur;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.querySelectorAll('.tabs button').forEach(a=>{const on=a.dataset.v===cur;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  const el=$('#v-'+cur);
  el.innerHTML=cur==='heute'?vHeute():cur==='training'?vTraining():cur==='food'?vFood():cur==='progress'?vProgress():vDna();
  if($('#exl'))$('#exl').innerHTML=exList('');
@@ -2317,6 +2319,11 @@ function render(){
  pfix()
 }
 let NAVN=0;
+/* tab bar and segment bars (data-nav). The active tab scrolls back to the top, as in iPhone apps (user 09.12.: „baue das ein“). */
+function navTo(t){
+ if(t.closest('.tabs')&&t.dataset.v===cur){if(window.scrollY>0)window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+ if(location.hash!==t.dataset.nav)location.hash=t.dataset.nav;
+}
 window.addEventListener('hashchange',()=>{NAVN++;render();window.scrollTo(0,0);navBar()});
 /* compact navigation bar: the title fades in once the large title has scrolled under it */
 const VT={heute:'Heute',training:'Training',food:'Ernährung',progress:'Fortschritt',dna:'DNA-Profil'};
@@ -2325,8 +2332,10 @@ window.addEventListener('scroll',navBar,{passive:true});
 /* fixed bars switch on the lifted finger (iPhone 09.12.): after a fling the page glides on invisibly for a moment; a tap then
    only stops the gliding and WebKit sends no click. Unlike in native apps the tab bar sits on the scrolling page, so a tab needed
    a second tap. pointerup still arrives: a short tap without movement clicks the tab (or Zurück) itself, and the real click
-   that usually follows is swallowed, so Zurück never goes back twice. Mouse and keyboard keep the plain click. */
-const FTS='.tabs a[data-v],#navBack';let FT=null,FTC=null;
+   that usually follows is swallowed, so Zurück never goes back twice. Mouse and keyboard keep the plain click.
+   Same for the segment bars (Plan, Skills …; iPhone 09.12.). Tabs and segments are buttons with data-nav, not links:
+   a long press on a link opens the iOS link menu (Öffnen, Lesezeichen …). */
+const FTS='.tabs button,.seg button,#navBack';let FT=null,FTC=null;
 document.addEventListener('pointerdown',e=>{FTC=null;const t=e.pointerType!=='mouse'&&e.isPrimary&&e.target.closest&&e.target.closest(FTS);FT=t?{t,x:e.clientX,y:e.clientY,s:e.timeStamp,id:e.pointerId}:null},{passive:true});
 document.addEventListener('pointerup',e=>{const f=FT;FT=null;if(!f||e.pointerId!==f.id||e.timeStamp-f.s>600||Math.hypot(e.clientX-f.x,e.clientY-f.y)>10||f.t.hidden)return;FTC={t:f.t,s:performance.now()};f.t.click()},{passive:true});
 document.addEventListener('pointercancel',()=>{FT=null},{passive:true});
@@ -2350,6 +2359,7 @@ document.addEventListener('click',e=>{
  if(ds.trend){trendSheet(ds.trend);return}
  if(ds.ex){exSheet(ds.ex);return}
  if(ds.go){location.hash='#'+ds.go;return}
+ if(ds.nav){navTo(t);return}
  if(ds.back!=null){if(NAVN>0)history.back();else location.hash='#heute';return}
  if(ds.day!=null){daySheet(0,+ds.day,'w');return}
  if(ds.dedit!=null){daySheet(PW,+ds.dedit,'w');return}
