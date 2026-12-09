@@ -268,7 +268,7 @@ button.li:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}button.l
 .hrows .v{display:flex;align-items:baseline;justify-content:flex-end;gap:4px;white-space:nowrap}
 .hrows .v b{font-size:1.45rem}.hrows .v small{font-size:var(--fs-xs);color:var(--mute)}
 .hrows .w .bar>i{background:var(--ink)}
-.hrows .rh .cap{font-size:var(--fs-xs);line-height:1.25}
+.hrows .rh .cap{font-size:var(--fs-xs);line-height:1.25}.hrows .rh .cap.bad{color:var(--bad);font-weight:600}
 .hrows .rh input{width:4.4rem;min-height:44px;text-align:right;font-family:var(--cond);font-weight:800;font-size:1.3rem;padding:4px 10px}
 .hrows .rh .row{gap:6px}
 .hit{min-height:44px;display:inline-flex;align-items:center;padding:0 2px}
@@ -277,10 +277,19 @@ button.li:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}button.l
 .day .fv b{font-size:var(--fs-xl);color:var(--ink);margin-right:3px}
 .fn{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-xs);line-height:1.38;color:var(--mute);padding:0 2px}
 .fn.bk{width:100%;min-height:44px;align-items:center;background:none;border:0;text-align:start;font:inherit;font-size:var(--fs-xs);color:var(--ink);cursor:pointer}
-.fn.bk .dnab{background:var(--acc);color:#000}
+.fn.bk .dnab{background:var(--acc);color:#000}.fn.warn .dnab{background:var(--bad);color:var(--bg)}.fn.warn b{color:var(--bad)}
 .pke{margin-top:14px}.pke>h3{margin:0}.pke .cap{margin:6px 0 12px}
 .fn .dnab{flex:none;font-family:var(--disp);font-weight:400;font-size:var(--fs-c1);padding:3px 6px 2px;border-radius:4px;background:var(--ink);color:var(--segink);margin-top:1px;letter-spacing:.05em}
 @media(min-width:720px){.home{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.home .full{grid-column:1/-1}}
+/* Heute fills exactly the screen between status bar and tab bar (phones): the wall takes what is left and the sprayed word scales with it.
+   Content that does not fit (large Dynamic Type, iPhone SE) keeps the wall at its minimum and the page scrolls – nothing is clipped. */
+@media(max-width:719px){
+ body:has(#v-heute:not([hidden])) main{padding-bottom:calc(var(--tabh) + var(--sab) + 12px)}
+ #v-heute:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - var(--sat) - var(--tabh) - var(--sab) - 20px);min-height:calc(100dvh - var(--sat) - var(--tabh) - var(--sab) - 20px)}
+ #v-heute .home{flex:1 0 auto;display:flex;flex-direction:column}
+ #v-heute .wall{flex:1 1 0;min-height:11rem;max-height:22rem}
+ #v-heute .wall .word{flex:1 1 0;min-height:0;margin-top:-14px}
+}
 
 /* Training */
 .phs{display:grid;background:var(--s1);border-radius:var(--rg);overflow:hidden}
@@ -619,6 +628,7 @@ const DAYS=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const DAYSL=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
 const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+pad(s%60)};
+const secTxt=s=>s<60?s+' s':s%60?mmss(s)+' Min':s/60+' Min';
 const de=(n,d=0)=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
 const r5=g=>Math.max(5,Math.round(g/5)*5);
 
@@ -815,19 +825,19 @@ function pt(sid,cls){const f=FAM[sid]||'erh',a=SESSAN[sid]&&SESSAN[sid]();return
 
 /* ================= exercise library ================= */
 const EX={
- rope:{n:'Seilspringen',t:'s',c:['Locker starten, alle 60 s Tempo leicht steigern','Auf den Fußballen, Knie weich']},
- joints:{n:'Gelenk-Mobilisation',t:'s',c:['Nacken, Schultern, Ellbogen, Hüfte, Knie, Sprunggelenke – je 5–8 Kreise']},
+ rope:{n:'Seilspringen',t:'s',go:1,c:['Locker starten, alle 60 s Tempo leicht steigern','Auf den Fußballen, Knie weich']},
+ joints:{n:'Gelenk-Mobilisation',t:'s',go:1,c:['Nacken, Schultern, Ellbogen, Hüfte, Knie, Sprunggelenke – je 5–8 Kreise']},
  wrist:{n:'Handgelenk-Prep',t:'r',c:['Finger- und Handflächen-Pulses, seitliches Wiegen','Handrücken-Dehnung – Druck langsam steigern']},
  scappull:{n:'Scap Pulls',t:'r',c:['Gestreckt hängen, nur die Schulterblätter nach unten ziehen','Oben 1 s halten, langsam ablassen']},
  scappush:{n:'Scap Push-ups',t:'r',c:['Liegestützposition, Arme gestreckt','Schulterblätter zusammen und weit auseinander']},
  pullapart:{n:'Band Pull-aparts',t:'r',c:['Arme gestreckt auf Schulterhöhe','Band bis zur Brust auseinanderziehen']},
  hollow:{n:'Hollow Body Hold',t:'s',c:['Lendenwirbelsäule fest in den Boden','Arme über Kopf, Beine flach – leichte Bananenform']},
- bike:{n:'Rad oder Rudern locker',t:'s',c:['Puls langsam hochfahren','Letzte Minute zügiger']},
+ bike:{n:'Rad oder Rudern locker',t:'s',go:1,c:['Puls langsam hochfahren','Letzte Minute zügiger']},
  legswing:{n:'Beinpendel vor & seitlich',t:'r',uni:1,c:['Amplitude schrittweise vergrößern']},
  glutebr:{n:'Glute Bridge',t:'r',c:['Oben 2 s den Po anspannen','Rippen unten halten']},
  hip90:{n:'90/90-Hüftwechsel',t:'r',uni:1,c:['Aufrecht sitzen, Knie langsam von Seite zu Seite']},
  pogo:{n:'Pogo-Hops',t:'r',c:['Erst niedrig, Höhe schrittweise steigern','Kurzer Bodenkontakt, Knie fast gestreckt']},
- shadow:{n:'Schattenboxen steigernd',t:'s',c:['Erst locker: Footwork, Teep, Jab','Dann Tempo und Kicks schrittweise erhöhen']},
+ shadow:{n:'Schattenboxen steigernd',t:'s',go:1,c:['Erst locker: Footwork, Teep, Jab','Dann Tempo und Kicks schrittweise erhöhen']},
  neckmob:{n:'Nacken-Mobilisation',t:'r',c:['Nicken, Drehen, Neigen – langsam und schmerzfrei']},
  pullup:{n:'Klimmzug',t:'r',w:1,c:['Aus dem Dead Hang, Schulterblätter zuerst','Brust zur Stange, kontrolliert ab','Zu leicht? Langsamere Negative oder Gewichtsweste']},
  flrow:{n:'Front-Lever-Rudern (Tuck)',t:'r',c:['Tuck-Front-Lever-Position, Körper waagerecht','Hüfte zur Stange ziehen, Arme nah am Körper']},
@@ -856,14 +866,14 @@ const EX={
  zone2:{n:'Zone 2: Rad oder Rudern',t:'timer',c:['60–75 % HFmax – du kannst noch sprechen','Gelenkschonend für die Sehnen']},
  rounds:{n:'Fight-Runden',t:'rounds',c:['Seil, Sack oder Schatten – Runde hart, Pause aktiv gehen','Dichte der Runden langsam steigern']},
  club:{n:'Vereinstraining',t:'club',c:['Technik zuerst – S&C dient dem Sport']},
- jog:{n:'Einlaufen: Hüfte öffnen und schließen, Seitgalopp',t:'s',c:['Locker traben, dann das Knie nach außen und nach innen führen','Seitgalopp und Kreuzschritt – Tempo noch niedrig']},
+ jog:{n:'Einlaufen: Hüfte öffnen und schließen, Seitgalopp',t:'s',go:1,c:['Locker traben, dann das Knie nach außen und nach innen führen','Seitgalopp und Kreuzschritt – Tempo noch niedrig']},
  sprintbuild:{n:'Steigerungsläufe',t:'r',c:['3 × 30 m, von 50 auf 80 % – nicht voll','Weich auslaufen; Richtungswechsel und Schüsse erst danach']},
  latstretch:{n:'Lat-Dehnung',t:'s',uni:1,c:['An Stange oder Rack, Hüfte nach hinten']},
  pecstretch:{n:'Brustdehnung am Türrahmen',t:'s',uni:1,c:['Arm 90°, sanft nach vorn lehnen']},
- calfroll:{n:'Waden & Achilles lockern',t:'s',c:['Faszienrolle oder Massage nach hartem Training']},
+ calfroll:{n:'Waden & Achilles lockern',t:'s',go:1,c:['Faszienrolle oder Massage nach hartem Training']},
  hipflex:{n:'Hüftbeuger-Dehnung',t:'s',uni:1,c:['Halber Kniestand, Po anspannen']},
  wriststretch:{n:'Handgelenk-Dehnung',t:'s',c:['Finger vor und zurück, sanft']},
- breath:{n:'Runterfahren: Atmung',t:'s',c:['4 s ein, 6 s aus – Puls runter']},
+ breath:{n:'Runterfahren: Atmung',t:'s',go:1,c:['4 s ein, 6 s aus – Puls runter']},
  catcow:{n:'Katze-Kuh',t:'r',c:['Wirbel für Wirbel']},
  wgs:{n:"World's Greatest Stretch",t:'r',uni:1,c:['Ausfallschritt, Ellbogen zum Boden, Oberkörper aufdrehen']},
  tspine:{n:'BWS-Rotation',t:'r',uni:1,c:['Seitlage, Knie fixiert, oberen Arm öffnen']},
@@ -1275,7 +1285,7 @@ function expand(sid){
   let st;
   if(it.k){const sk=SKILLS[it.k],li=Math.min(S.levels[it.k]||0,sk.st.length-1),stp=sk.st[li];
    st={key:'sk:'+it.k+':'+li,name:sk.n,sub:'Stufe '+(li+1)+' · '+stp.n,type:stp.t,v:stp.v,lo:stp.v,hi:stp.v,sets:it.s,rest:it.rest,uni:stp.uni,cues:stp.c,skill:it.k,an:(SKAN[it.k]||[])[li]}}
-  else{const ex=EX[it.e];st={key:it.e,name:ex.n,type:ex.t,uni:ex.uni,w:ex.w,unit:ex.unit,cues:ex.c,rest:it.rest||0,sets:it.s||1,note:it.note,an:EXAN[it.e]};
+  else{const ex=EX[it.e];st={key:it.e,name:ex.n,type:ex.t,go:ex.go,uni:ex.uni,w:ex.w,unit:ex.unit,cues:ex.c,rest:it.rest||0,sets:it.s||1,note:it.note,an:EXAN[it.e]};
    if(it.sec){st.type=ex.t==='timer'?'timer':'s';st.v=st.lo=st.hi=it.sec}
    else if(it.r){const m=String(it.r).match(/(\d+)(?:\D+(\d+))?/);st.lo=m?+m[1]:0;st.hi=m&&m[2]?+m[2]:st.lo;st.v=st.lo;st.rtxt=it.r}
    if(ex.t==='rounds')Object.assign(st,{rounds:it.rounds,work:it.work,restR:it.rest});
@@ -1369,9 +1379,15 @@ const rcpTags=R=>{const t=[];if(R.min)t.push('<span class="tag">'+R.min+' Min</s
 const rfChips=()=>[['veg','vegetarisch'],['gf','glutenfrei'],['lf','laktosefrei'],['q30','≤ 30 Min']].map(([k,n])=>'<button class="chip'+(RF[k]?' on':'')+'" data-rf="'+k+'" aria-pressed="'+!!RF[k]+'">'+n+'</button>').join('');
 
 /* ================= audio ================= */
+/* sound: iOS gives web audio a session that does not mix with other apps, so starting music interrupts it and the context
+   stays 'interrupted' for good. 'ambient' mixes with music (and, like before, follows the silent switch – the screen flash covers that).
+   An interrupted or suspended context is resumed on the next tap and on the return to the app. */
 let AC=null;
-function ensureAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
-function beep(f=880,d=.2,type='sine',vol=.25){if(!AC||S.mute)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.03)}catch(e){}}
+try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+function acResume(){try{if(AC&&AC.state!=='running'&&AC.state!=='closed'){const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+function ensureAudio(){try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient'}catch(e){}
+ try{if(!AC||AC.state==='closed')AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}acResume()}
+function beep(f=880,d=.2,type='sine',vol=.25){if(!AC||S.mute)return;acResume();try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.03)}catch(e){}}
 const clack=()=>{beep(1400,.06,'square',.18);setTimeout(()=>beep(1400,.06,'square',.18),150)};
 const dbl=()=>{beep(520,.18);setTimeout(()=>beep(520,.18),260)};
 const finishB=()=>{beep(880,.25);setTimeout(()=>beep(880,.25),320);setTimeout(()=>beep(1175,.6),640)};
@@ -1450,25 +1466,25 @@ function wallWord(word,p='hw'){
  const n=Math.max(1,word.length),fs=Math.min(138,Math.round(342/(.63*n))),b=146,top=b-Math.round(fs*.76),w=Math.round(.62*fs*n);
  let dr='';for(let k=0;k<n*2;k++){if((k*7+n)%3===1)continue;const x=22+Math.round((k+.5)*w/(n*2))+((k*37)%9)-4,hh=6+((k*53+n*7)%22);dr+='<rect x="'+x+'" y="'+(b-3)+'" width="2.6" height="'+hh+'" rx="1.3"/>'}
  const T='<text x="20" y="'+b+'" font-family="Saira Stencil One, Big Shoulders, sans-serif" font-size="'+fs+'">'+esc(word)+'</text>';
- return '<svg class="word" viewBox="0 0 390 180" aria-hidden="true" focusable="false"><defs>'+
+ return '<svg class="word" viewBox="0 0 390 180" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><defs>'+
   '<radialGradient id="'+p+'Gk"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'+
   '<radialGradient id="'+p+'Gc"><stop offset="0" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>'+
   '<pattern id="'+p+'Pk" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3" cy="3" r="4.25" fill="url(#'+p+'Gk)"/></pattern>'+
   '<pattern id="'+p+'Pc" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="4" cy="4" r="5.66" fill="url(#'+p+'Gc)"/></pattern>'+
   '<linearGradient id="'+p+'Fc" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>'+
   '<linearGradient id="'+p+'Fw" gradientUnits="userSpaceOnUse" x1="0" y1="'+top+'" x2="0" y2="'+b+'"><stop offset=".3" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>'+
-  '<mask id="'+p+'Mc" maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="180"><rect width="390" height="180" fill="url(#'+p+'Fc)"/></mask>'+
+  '<mask id="'+p+'Mc" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="180"><rect width="1200" height="180" fill="url(#'+p+'Fc)"/></mask>'+
   '<mask id="'+p+'Mw" maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="180"><rect width="390" height="180" fill="url(#'+p+'Fw)"/></mask>'+
   '<clipPath id="'+p+'C">'+T+'</clipPath>'+
   '<filter id="'+p+'Tk" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="14" intercept="-4.2"/></feComponentTransfer></filter>'+
   '<filter id="'+p+'Tc" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="14" intercept="-5.6"/></feComponentTransfer></filter>'+
   '<filter id="'+p+'S" x="-4%" y="-8%" width="108%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="11" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3.5" result="d"/><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="bl"/><feColorMatrix in="bl" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .5 0" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="d"/></feMerge></filter>'+
-  '</defs><g filter="url(#'+p+'Tc)" opacity=".18"><rect width="390" height="180" fill="url(#'+p+'Pc)" mask="url(#'+p+'Mc)"/></g>'+
+  '</defs><g filter="url(#'+p+'Tc)" opacity=".18"><rect width="1200" height="180" fill="url(#'+p+'Pc)" mask="url(#'+p+'Mc)"/></g>'+
   '<g filter="url(#'+p+'S)"><g fill="#fd4700" stroke="#fd4700" stroke-width="3" stroke-linejoin="round">'+T+'</g><g clip-path="url(#'+p+'C)" opacity=".42"><g filter="url(#'+p+'Tk)"><rect width="390" height="180" fill="url(#'+p+'Pk)" mask="url(#'+p+'Mw)"/></g></g><g fill="#fd4700">'+dr+'</g></g></svg>'}
 function vHeute(){
  const d=new Date(),ts=todaySess(d),ph=cycleWeek(d),main=ts.find(s=>s!=='recovery')||ts[0];
  const ss=main?SESS[main]:null,t=targets(d),et=eatTot(ymd(d));
- const rk=ymd(d),rhr=S.rhr[rk],base=rhrBase(rk),high=rhr&&base&&rhr>base+5;
+ const rk=ymd(d),RI=rhrInfo(rk),rhr=RI.v,base=RI.base,high=RI.high;
  const an=SESSAN[main||'recovery']&&SESSAN[main||'recovery'](),fig=an&&ANIM[an]?animSvg(an,{still:1}):art(ss?ss.art:'moon');
  const other=ts.filter(s=>s!==main);
  let h=lt('Heute',DAYSL[dow(d)]+', '+d.getDate()+'. '+MON[d.getMonth()])+'<div class="home">';
@@ -1476,19 +1492,21 @@ function vHeute(){
   '<span class="fig" aria-hidden="true">'+fig+'</span><div class="wtx"><h2 id="todayH">'+(ss?esc(ss.n):'Freier Tag')+'</h2><p class="meta">'+
   (ss?'<b>'+esc(ss.k)+'</b> · ca. '+ss.dur+' Min':'Spaziergang oder Mobility')+'<br>'+
   (other.length?'Dazu '+other.map(s=>esc(SESS[s].k)+' · '+SESS[s].dur+' Min').join(', '):'Woche '+(ph+1)+' · '+PHASES[ph].n+(ss&&ss.kind==='cali'?' · '+PHASES[ph].r:''))+
-  (PK&&PK.peak?'<br>Leistungshoch <b>'+peak()+'</b>'+(high?' · Ruhepuls erhöht':''):high?'<br>Ruhepuls erhöht':'')+'</p></div>'+wallWord(main?codeOf(main):'FREI')+'</section>';
+  (PK&&PK.peak?'<br>Leistungshoch <b>'+peak()+'</b>':'')+'</p></div>'+wallWord(main?codeOf(main):'FREI')+'</section>';
  h+='<div class="go full">'+(ss?'<button class="btn" data-start="'+main+'">'+(doneOn(rk,main)?'Nochmal starten':'Training starten')+'</button><button class="btn ghost" data-sess="'+main+'">Details</button>':'<button class="btn" data-start="recovery">Mobility starten</button><span></span>')+'<button class="btn ghost ico" data-day="'+dow(d)+'" aria-label="Heute ändern">'+ic('edit')+'</button></div>';
- if(high)h+='<div class="alert full" role="status"><p><b>Ruhepuls '+rhr+' – '+Math.round(rhr-base)+' über deinem Schnitt.</b> Oft ein Zeichen, dass du noch nicht erholt bist: heute lieber Regeneration oder locker.</p><button class="btn ghost sm" data-start="recovery">Regeneration starten</button></div>';
- if(dow(d)===0){const lw=weekStats(-1);if(lw.n)h+='<button class="li solo full" data-rwgo="-1"><span class="grow"><span class="t">Dein Wochenrückblick</span><br><span class="cap">Letzte Woche: '+lw.n+(lw.n===1?' Einheit':' Einheiten')+' · '+lw.min+' Min'+(lw.pr.length?' · '+lw.pr.length+(lw.pr.length===1?' neuer Rekord':' neue Rekorde'):'')+'</span></span>'+ic('r','chev')+'</button>'}
  h+='<section class="full" aria-labelledby="ttH"><div class="sh" style="margin:0 0 4px"><h2 id="ttH">Diese Woche</h2><a href="#training/plan" class="cap hit">Ganze Woche</a></div>'+timetable(d)+'</section>';
  const pc=(v,mx)=>Math.max(0,Math.min(100,mx?Math.round(v/mx*100):0));
  const row=(k,v,mx,unit,dec,cl)=>'<span class="r'+(cl?' '+cl:'')+'"><span class="k">'+k+'</span><span class="bar"><i style="width:'+pc(v,mx)+'%"></i></span><span class="v"><b class="nm">'+de(v,dec)+'</b><small>/ '+de(mx,dec)+' '+unit+'</small></span></span>';
- const rcap=rhr&&base?(Math.round(rhr-base)===0?'wie dein Schnitt':Math.abs(Math.round(rhr-base))+(rhr<base?' unter':' über')+' deinem Schnitt'):(base?'Schnitt '+Math.round(base)+' bpm':'morgens im Liegen');
+ const rcap=RI.cap;
  h+='<div class="hrows full">'+(KC()?'<button class="food" data-go="ernaehrung/heute" aria-label="Ernährung heute: '+de(et.k)+' von '+de(t.kcal)+' kcal, '+de(et.p)+' von '+de(t.p)+' g Protein, '+de(et.w,1)+' von '+de(t.water,1)+' l Wasser – eintragen"><span class="vh">Gegessen heute</span>'+row('Kalorien',et.k,t.kcal,'kcal')
    :'<button class="food" data-go="ernaehrung/heute" aria-label="Heute: '+de(et.p)+' von '+de(t.p)+' g Protein und '+de(et.w,1)+' von '+de(t.water,1)+' l Wasser – eintragen"><span class="vh">Protein und Wasser heute</span>')+
   row('Protein',et.p,t.p,'g')+row('Wasser',et.w,t.water,'l',1,'w')+'</button>'+
-  '<div class="r rh"><label class="k" for="rhrIn">Ruhepuls</label><span class="cap">'+rcap+'</span><span class="row nw"><input type="number" inputmode="numeric" id="rhrIn" placeholder="bpm" value="'+(rhr||'')+'"><button class="btn sm" id="rhrSave">OK</button></span></div></div>';
- if(bkDue())h+='<button class="fn bk full" data-go="dna/einstellungen"><span class="dnab">Sicherung</span><span>'+esc(bkText())+'</span></button>';
+  '<div class="r rh"><label class="k" for="rhrIn">Ruhepuls</label><span class="cap'+(RI.odd||high?' bad':'')+'">'+rcap+'</span><span class="row nw"><input type="number" inputmode="numeric" id="rhrIn" placeholder="bpm" value="'+(rhr||'')+'"><button class="btn sm" id="rhrSave">OK</button></span></div></div>';
+ /* one info slot at the bottom (keeps Heute at one screen): raised resting pulse > backup reminder > Monday review > tip of the day */
+ const lw=dow(d)===0?weekStats(-1):null;
+ if(high)h+='<button class="fn bk warn full" data-start="recovery" aria-label="Ruhepuls '+rhr+', '+Math.round(rhr-base)+' über deinem Schnitt – Regeneration starten"><span class="dnab">Puls</span><span><b>'+rhr+' bpm, '+Math.round(rhr-base)+' über deinem Schnitt.</b> Oft ein Zeichen, dass du noch nicht erholt bist: heute lieber Regeneration – hier starten.</span></button>';
+ else if(bkDue())h+='<button class="fn bk full" data-go="dna/einstellungen"><span class="dnab">Sicherung</span><span>'+esc(bkText())+'</span></button>';
+ else if(lw&&lw.n)h+='<button class="fn bk full" data-rwgo="-1"><span class="dnab">Woche</span><span>Dein Wochenrückblick: '+lw.n+(lw.n===1?' Einheit':' Einheiten')+' · '+lw.min+' Min'+(lw.pr.length?' · '+lw.pr.length+(lw.pr.length===1?' neuer Rekord':' neue Rekorde'):'')+'</span></button>';
  else if(calFirst(ts)||TIPS.length)h+='<p class="fn full"><span class="dnab">'+(TIPS.length?'DNA':'Tipp')+'</span><span>'+(calFirst(ts)?'Zwei Einheiten: '+esc(calFirstTxt(ts))+'.':esc(TIPS[(dayDiff(new Date(2026,0,1),d)%TIPS.length+TIPS.length)%TIPS.length]))+'</span></p>';
  h+='</div>';
  return h;
@@ -1509,6 +1527,12 @@ let SEG={training:'plan',food:'heute',progress:'woche',dna:'profil'};
 const HASH={heute:'heute',training:'training',food:'ernaehrung',progress:'fortschritt',dna:'dna'};
 const segBar=v=>'<nav class="seg'+(SEGS[v].length>4?' s5':'')+'" aria-label="Bereiche"><div>'+SEGS[v].map(([k,n])=>'<a href="#'+HASH[v]+'/'+k+'"'+(SEG[v]===k?' class="on" aria-current="page"':'')+'>'+n+'</a>').join('')+'</div></nav>';
 function rhrBase(exclude){const k=Object.keys(S.rhr).filter(x=>x!==exclude&&x<exclude).sort().slice(-7);if(k.length<3)return null;return k.reduce((a,x)=>a+S.rhr[x],0)/k.length}
+/* what the resting pulse of a day means: a short status (Heute) and the explanation (Körper). The baseline needs 3 earlier mornings. */
+const RHRHI=100;
+function rhrInfo(k){const v=S.rhr[k],base=rhrBase(k),m=Object.keys(S.rhr).filter(x=>x<=k).length,odd=v>=RHRHI,high=!!(v&&base&&v>base+5);
+ const cap=odd?'ungewöhnlich hoch':v&&base?(Math.round(v-base)===0?'wie dein Schnitt':Math.abs(Math.round(v-base))+(v<base?' unter':' über')+' deinem Schnitt'):base?'Schnitt '+Math.round(base)+' bpm':
+  !m?'morgens im Liegen':m<3?'Tag '+m+' von 3 für deinen Schnitt':'Vergleich ab morgen';
+ return {v,base,m,odd,high,cap}}
 
 /* ================= VIEW: Training ================= */
 let PW=0;
@@ -1673,8 +1697,11 @@ function vProgress(){
   h+='<div class="sec card"><div class="sh"><h2>Belastung</h2><span class="tag"'+(hi?' style="background:var(--bad);color:#fff"':'')+'>'+(acwr?(hi?'Hoch · ':'')+'Quote '+de(acwr,2):'Quote ab Woche 4')+'</span></div><p class="cap">Wochenlast = Minuten × Anstrengung (RPE). Quote = letzte 7 Tage ÷ Schnitt der letzten 4 Wochen. Über 1,5 springt die Last – '+esc(DT('load')||'lieber gleichmäßig steigern')+' (Orientierungswert).</p><div class="bars" role="img" aria-label="Wochenlast der letzten 8 Wochen: '+weeks.map(w=>w.l+' '+de(w.v)).join(', ')+'">'+weeks.map(w=>'<div class="b" title="Woche ab '+w.l+': Last '+de(w.v)+'"><i style="height:'+(w.v/mx*100)+'%"></i><span>'+w.l+'</span></div>').join('')+'</div></div>';
  }
  if(sg==='koerper'){
-  const rk=Object.keys(S.rhr).sort().slice(-14),rmx=Math.max(1,...rk.map(k=>S.rhr[k])),rmn=Math.min(...rk.map(k=>S.rhr[k]),rmx)-5,bk=Object.keys(S.bw).sort();
-  h+='<div class="g2r" style="margin-top:6px"><div class="card"><h3>Ruhepuls</h3><div class="row nw" style="margin-top:10px"><input type="number" inputmode="numeric" id="rhrIn2" placeholder="bpm heute" aria-label="Ruhepuls heute" value="'+(S.rhr[ymd(d)]||'')+'"><button class="btn sm" id="rhrSave2">OK</button></div>'+(rk.length?'<div class="bars" style="height:110px" role="img" aria-label="Ruhepuls der letzten '+rk.length+' Messungen">'+rk.map(k=>{const b=rhrBase(k),hi=b&&S.rhr[k]>b+5;return '<div class="b'+(hi?' warn':'')+'" title="'+k.split('-').reverse().slice(0,2).join('.')+'.: '+S.rhr[k]+' bpm'+(hi?' – erhöht':'')+'"><i style="height:'+((S.rhr[k]-rmn)/(rmx-rmn||1)*100)+'%"></i><span>'+S.rhr[k]+'</span></div>'}).join('')+'</div><p class="note">Rot = mehr als 5 Schläge über deinem 7-Tage-Schnitt.</p>':'<p class="note">Noch keine Messung. Miss morgens im Liegen, bevor du aufstehst – ab 3 Messungen kennt die App deinen Schnitt und warnt bei Überlastung.</p>')+'</div>';
+  const rk=Object.keys(S.rhr).sort().slice(-14),rv=rk.map(k=>S.rhr[k]),rmn=Math.min(...rv)-5,rmx=Math.max(Math.max(...rv),rmn+15),bk=Object.keys(S.bw).sort(),RI=rhrInfo(ymd(d));
+  h+='<div class="g2r" style="margin-top:6px"><div class="card"><h3>Ruhepuls</h3><div class="row nw" style="margin-top:10px"><input type="number" inputmode="numeric" id="rhrIn2" placeholder="bpm heute" aria-label="Ruhepuls heute" value="'+(S.rhr[ymd(d)]||'')+'"><button class="btn sm" id="rhrSave2">OK</button></div>'+(RI.odd?'<p class="note warn" role="status" style="margin-top:10px">'+RI.v+' bpm ist für den Ruhepuls ungewöhnlich hoch (üblich 40–80). Miss morgens im Liegen, bevor du aufstehst. Bleibt er in Ruhe über 100, lass das ärztlich abklären.</p>':'')+
+   '<p class="note" style="margin-top:10px">'+(RI.base?'Dein Schnitt: <b>'+Math.round(RI.base)+' bpm</b> (letzte 7 Messungen vor heute).':RI.m?'Messung '+Math.min(RI.m,3)+' von 3 – '+(RI.m<3?'danach':'ab morgen')+' vergleicht die App jeden Morgen mit deinem Schnitt.':'Noch keine Messung.')+
+   ' Liegt der Wert mehr als 5 Schläge über dem Schnitt, schlägt Heute Regeneration vor; der Wochenrückblick vergleicht mit der Vorwoche.</p>'+
+   (rk.length>1?'<div class="bars" style="height:110px" role="img" aria-label="Ruhepuls der letzten '+rk.length+' Messungen">'+rk.map(k=>{const b=rhrBase(k),hi=b&&S.rhr[k]>b+5;return '<div class="b'+(hi?' warn':'')+'" title="'+k.split('-').reverse().slice(0,2).join('.')+'.: '+S.rhr[k]+' bpm'+(hi?' – erhöht':'')+'"><i style="height:'+((S.rhr[k]-rmn)/(rmx-rmn||1)*100)+'%"></i><span>'+S.rhr[k]+'</span></div>'}).join('')+'</div><p class="note">Rot gestreift = mehr als 5 Schläge über deinem Schnitt.</p>':rk.length?'':'<p class="note">Miss morgens im Liegen, bevor du aufstehst (oder nimm den Ruhepuls deiner Uhr aus der Health-App).</p>')+'</div>';
   h+='<div class="card"><h3>Körpergewicht</h3><div class="row nw" style="margin-top:10px"><input type="number" step="0.1" inputmode="decimal" id="bwIn" placeholder="kg" aria-label="Körpergewicht" value="'+(S.bw[ymd(d)]||'')+'"><button class="btn sm" id="bwSave">OK</button></div><p class="note">'+(bk.length?'Aktuell '+de(S.bw[bk[bk.length-1]],1)+' kg'+(bk.length>1?' · Start '+de(S.bw[bk[0]],1)+' kg':''):(KC()?'Steuert dein Protein- und Kalorienziel.':'Steuert dein Protein- und Wasserziel.'))+(KC()?' Wieg dich 3× pro Woche morgens nach dem Aufstehen: Ab 6 Messungen über 2 Wochen schlägt die App vor, das Kalorienziel anzupassen.':' Wieg dich 3× pro Woche morgens nach dem Aufstehen.')+'</p></div></div>'+(KC()?ksugCard():'')+painCard(d);
  }
  if(sg==='rekorde'){
@@ -2068,7 +2095,7 @@ function runOffer(){const r=runLoad();if(!r){runDrop();return}const q=r.P,t=new 
  dialog('<h2>Einheit fortsetzen?</h2><p class="muted">'+esc(SESS[q.sid].k)+', gestartet '+day+' um '+pad(t.getHours())+':'+pad(t.getMinutes())+' Uhr, ist noch nicht gespeichert. '+(q.mode==='done'?'Sie ist fertig, es fehlt nur das Speichern.':'Stand: Übung '+(q.i+1)+' von '+q.steps.length+', '+sets+' '+(sets===1?'Satz':'Sätze')+' eingetragen.')+'</p>',()=>runResume(q),'Fortsetzen',0,{no:'Verwerfen',noDst:1,onNo:runDrop,focusOk:1})}
 function runResume(q){if(q.trun&&q.tend)q.tleft=Math.max(0,(q.tend-Date.now())/1000);
  P=Object.assign(q,{mode:['rest','hold','prep'].includes(q.mode)?'idle':q.mode,done:q.done||{},trun:false,cur:null,day:q.day||ymd(new Date(q.t0||Date.now()))});
- closeSheet();ensureAudio();wake(true);$('#player').hidden=false;document.body.classList.add('lock');pRender()}
+ closeSheet();ensureAudio();wake(true);pOpen()}
 /* complaint check before training (Nutzer 08.12.: „die App soll vor dem Training kurz fragen, ob man Beschwerden hat“).
    „Keine“ starts at once. „Leicht“: hints, no progression in this session. „Deutlich“: recommends recovery instead, with a medical note.
    The answer is saved with the session (lg.pain = {l:1|2, r:[regions]}) and shows up in Fortschritt. */
@@ -2102,7 +2129,7 @@ function painSheet(){const s=SESS[PC.sid],club=s.kind==='club',open=!$('#sheet')
 function startSession(sid,pain){closeSheet();ensureAudio();wake(true);
  P={sid,steps:expand(sid),i:0,set:1,vals:{},w:{},rates:{},done:{},mode:'idle',t0:Date.now(),day:ymd(),end:0,club:{dur:SESS[sid].dur,note:''},rpe:7};
  if(pain&&pain.l>0)P.pain={l:pain.l,r:pain.r||[]};
- $('#player').hidden=false;document.body.classList.add('lock');pRender()}
+ pOpen()}
 function pStep(){return P.steps[P.i]}
 /* steps with counted sets (reps or seconds, not warm-up/cool-down) keep their progress in P.vals[key] (no exercise appears twice in a session);
    all other steps are ticked off in P.done[index]. Coming back to a step continues where it stopped – sets are never counted twice */
@@ -2127,9 +2154,9 @@ function pRender(){
   const ring=(tot,left,lbl,txt)=>'<div class="ringw"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--s2)" stroke-width="8"/><circle id="pRing" cx="50" cy="50" r="44" fill="none" stroke="var(--acc)" stroke-width="8" stroke-dasharray="276.5" stroke-dashoffset="'+(276.5*(1-Math.min(1,left/tot))).toFixed(1)+'"/></svg><div class="c"><div><b id="pT">'+TN(txt!=null?txt:mmss(left))+'</b><div class="cap">'+lbl+'</div></div></div></div>';
   if(P.mode==='rest'){h+='<p class="rest-l">Pause · gleich Satz '+P.set+' von '+st.sets+'</p>'+ring(P.restLen||st.rest,rem,'Pause')+setChips(st);
    d='<div class="grid3"><button class="btn ghost" data-rest="-15">−15 s</button><button class="btn" id="pSkipRest">Weiter</button><button class="btn ghost" data-rest="15">+15 s</button></div>'}
-  else if(P.mode==='prep'){h+='<p class="rest-l">Gleich halten'+(st.sets>1?' · Satz '+P.set+' von '+st.sets:'')+'</p>'+ring(PREP,rem,'in Position gehen',String(Math.max(0,Math.ceil(rem))))+'<p class="cap" style="text-align:center">Dann läuft '+P.prepFor+' s, Ton bei Start und Ende.</p>';
+  else if(P.mode==='prep'){h+='<p class="rest-l">'+(st.go?'Gleich geht es los':'Gleich halten')+(st.sets>1?' · Satz '+P.set+' von '+st.sets:'')+'</p>'+ring(PREP,rem,st.go?'bereit machen':'in Position gehen',String(Math.max(0,Math.ceil(rem))))+'<p class="cap" style="text-align:center">Dann läuft '+secTxt(P.prepFor)+'. Am Ende blinkt es, mit Ton, wenn das iPhone nicht stumm ist.</p>';
    d='<div class="grid2"><button class="btn ghost" id="pPrepX">Abbrechen</button><button class="btn" id="pPrepGo">Jetzt starten</button></div>'}
-  else if(P.mode==='hold'){h+=ring(P.holdLen,rem,'halten');d='<button class="btn full" id="pStopHold">Stopp – Satz eintragen</button>'}
+  else if(P.mode==='hold'){h+=ring(P.holdLen,rem,st.go?'läuft':'halten');d='<button class="btn full" id="pStopHold">'+(isSetStep(st)?'Stopp – Satz eintragen':'Stopp – erledigt')+'</button>'}
   else if(P.mode==='rate'){const rt=P.rates[st.key];
    h+='<h2 style="margin:24px 0 6px">'+(rt?'Alle Sätze erledigt':'Wie war\'s?')+'</h2><p class="cap" style="margin:0">'+(rt?'Bewertet mit „'+RATEN[rt]+'“. Unten kannst du es ändern.':'Daraus passt die App deinen nächsten Zielwert an.')+'</p>'+setChips(st);
    d='<div class="rate">'+[['easy','nächstes Mal mehr'],['ok','Ziel halten'],['hard','etwas zurück']].map(([k,s])=>'<button data-rate="'+k+'" aria-pressed="'+(rt===k)+'">'+RATEN[k]+'<span>'+s+'</span></button>').join('')+'</div>'}
@@ -2145,7 +2172,7 @@ function pRender(){
    h+=pRow('<div class="tgt" style="margin-top:12px">'+(st.type==='s'?sug+'<small>s</small>':sug+'<small>'+(st.unit||'Wdh')+(st.uni?' /Seite':'')+'</small>')+'</div><p class="cap" style="margin-top:6px">Ziel '+esc(st.type==='s'?st.v+' s':(st.rtxt||st.v)+' '+(st.unit||'Wdh'))+(m&&m.last?' · Letztes Mal: '+m.last.join(' / ')+(m.w&&st.w?' mit '+de(m.w,1)+' kg':'')+' ('+({easy:'leicht',ok:'passt',hard:'hart'})[m.rate||'ok']+')':'')+(gymUp(st,m)&&!noUp()?' · heute +2,5 kg':noUp()&&m&&m.rate==='easy'?' · heute ohne Steigerung':'')+'</p>',st);
    if(st.w)h+='<label class="f" style="max-width:320px;margin-top:10px">'+(st.w===2?'Gewicht (kg)':'Zusatzgewicht (kg, optional)')+'<input type="number" step="0.5" inputmode="decimal" id="plW" value="'+(P.w[st.key]!=null?P.w[st.key]:m&&m.w?(gymUp(st,m)&&!noUp()?m.w+2.5:m.w):'')+'" placeholder="'+(st.w===2?'kg':'optional')+'"></label>';
    h+=setChips(st);
-   d=st.type==='s'?'<button class="btn ghost full" id="pLogS">Ohne Timer eintragen</button><button class="btn full" id="pHold">Halten starten · '+sug+' s</button>':
+   d=st.type==='s'?'<button class="btn ghost full" id="pLogS">Ohne Timer eintragen</button><button class="btn full" id="pHold">'+(st.go?'Timer starten · ':'Halten starten · ')+secTxt(sug)+'</button>':
     '<div class="stepper"><button data-st="-1" aria-label="Weniger">'+ic('minus')+'</button><input type="number" inputmode="numeric" id="pVal" value="'+(P.cur!=null?P.cur:sug)+'" aria-label="Geschaffte Wiederholungen"><button data-st="1" aria-label="Mehr">'+ic('plus')+'</button></div><button class="btn full" id="pLog">Satz '+P.set+' erledigt</button>'}
   if(st.cues&&P.mode!=='rate'&&P.mode!=='prep')h+='<details style="margin-top:16px"'+(P.mode==='idle'&&P.set===1?' open':'')+'><summary>Technik-Hinweise</summary><ul class="cues">'+st.cues.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></details>';
   const nx=P.steps[P.i+1];if(nx&&P.mode!=='rate')h+='<p class="note" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">Danach: <b style="color:var(--ink)">'+esc(nx.name)+'</b>'+(nx.sub?' · '+esc(nx.sub):'')+'</p>'}
@@ -2206,7 +2233,10 @@ function pSave(){const dur=+($('#dDur')||{}).value||1,note=(($('#dNote')||{}).va
  if(Object.keys(x).length){lg.x=x;if(Object.keys(xw).length)lg.xw=xw;if(Object.keys(xr).length)lg.xr=xr}
  if(P.pain)lg.pain=P.pain;
  S.logs.push(lg);save();pClose();toast('Einheit gespeichert');location.hash='#fortschritt/woche';render()}
-function pClose(){clearInterval(PT);if(PR){PR.stop();PR=null}P=null;runDrop();$('#player').hidden=true;$('#player').innerHTML='';document.body.classList.remove('lock');wake(false)}
+/* the page behind goes to the top while the player is open: iOS 26 blurs content under the status bar while the page is scrolled,
+   which also blurred the player's title */
+let PSY=0;function pOpen(){PSY=window.scrollY;window.scrollTo(0,0);$('#player').hidden=false;document.body.classList.add('lock');pRender()}
+function pClose(){clearInterval(PT);if(PR){PR.stop();PR=null}P=null;runDrop();$('#player').hidden=true;$('#player').innerHTML='';document.body.classList.remove('lock');wake(false);window.scrollTo(0,PSY)}
 $('#player').addEventListener('click',e=>{if(!P)return;const t=e.target.closest('button');if(!t)return;const st=pStep();
  if(t.dataset.strike!=null){const d=+t.dataset.strike,sid=P.sid;editWeek(0,'w',w=>planRemove(w,d,sid));$('#pStrike').innerHTML='<span>'+ic('check')+' Am '+DAYSL[d]+' gestrichen.</span>';render();return}
  if(t.id==='pX'){dialog('<h2>Einheit beenden?</h2><p class="muted">Bisherige Sätze gehen verloren, wenn du nicht speicherst.</p>',()=>{if(Object.values(P.vals).some(v=>v.length)){P.mode='done';pRender()}else pClose()},'Beenden',1);return}
@@ -2324,7 +2354,7 @@ document.addEventListener('click',e=>{
  if(ds.ob){onbRead();const st=obSteps(),dir=+ds.ob;if(dir>0){const m=onbCheck(st[OB.step]);if(m){toast(m);return}}const n=OB.step+dir;if(n>st.length-1){onbFinish();return}OB.step=Math.max(0,n);paintOnb();return}
  if(ds.sport!=null){openOnb('sport');return}
  switch(t.id){
-  case 'rhrSave':case 'rhrSave2':{const v=+$(t.id==='rhrSave'?'#rhrIn':'#rhrIn2').value;if(v>25&&v<140){S.rhr[ymd()]=v;save();render();toast('Ruhepuls gespeichert')}else toast('Bitte einen Wert zwischen 26 und 139 eingeben');break}
+  case 'rhrSave':case 'rhrSave2':{const v=+$(t.id==='rhrSave'?'#rhrIn':'#rhrIn2').value;if(v>25&&v<140){S.rhr[ymd()]=v;save();render();toast(v>=RHRHI?'Gespeichert – ungewöhnlich hoch für den Ruhepuls':'Ruhepuls gespeichert')}else toast('Bitte einen Wert zwischen 26 und 139 eingeben');break}
   case 'bwSave':{const v=+$('#bwIn').value;if(v>30&&v<250){S.bw[ymd()]=v;S.profile.weight=v;save();render();toast('Gewicht gespeichert')}break}
   case 'rpGo':replanApply();break;
   case 'eSave':eatSaveSelf();break;
@@ -2374,9 +2404,9 @@ if(!S.onb)openOnb();else if(S.spAsk)openOnb('sport');else runOffer();
 /* back in the app: iOS drops the wake lock in the background, so take it again while a session or the interval timer runs;
    redraw when the day changed since the last render (Heute moves on after midnight) */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;
- if(P||(TM&&TM.s.run))wake(true);if(ymd()!==DAY0)render();if(P)pRender()});
+ if(P||(TM&&TM.s.run)){wake(true);acResume()}if(ymd()!==DAY0)render();if(P)pRender()});
 /* iOS can refuse the lock right after the return (no user gesture yet, WebKit bug 255363): the next tap takes it again */
-['pointerup','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if((P||(TM&&TM.s.run))&&!(wakeL&&!wakeL.released))wake(true)},{passive:true}));
+['pointerup','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(P||(TM&&TM.s.run)){if(!(wakeL&&!wakeL.released))wake(true);acResume()}},{passive:true}));
 initCloud();
 initDL();
 try{if(!window.claude&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}

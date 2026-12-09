@@ -1,5 +1,5 @@
-/* Hybrid DNA – Service Worker: App offline verfügbar. Version 6fbb5a8e30 */
-const CACHE='hybriddna-6fbb5a8e30';
+/* Hybrid DNA – Service Worker: App offline verfügbar. Version 3a21337769 */
+const CACHE='hybriddna-3a21337769';
 const CORE=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
