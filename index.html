@@ -436,6 +436,14 @@ button.e:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .tabs button.on{color:var(--acct)}
 /* navigation bars: no text selection, magnifier or link menu on a long press (iPhone 09.12.: „öffnen, zu Lesezeichen hinzufügen“) */
 .tabs,.seg,.top{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}a[href^="#"]{-webkit-touch-callout:none}
+/* a long press on text selects the whole text, never a single word (iPhone 09.12.: „der komplette Text … ohne die Auswahl welches Wort“).
+   Touch only: with a mouse, user-select:all would select a paragraph on every click. Where WebKit ignores "all", wholeSel() in JS
+   widens the selection; texts in plain divs are covered there too. Controls are not selectable (as in iPhone apps), fields stay normal. */
+@media (pointer:coarse){
+ :where(p,li,h1,h2,h3,h4,td,th,dt,dd,figcaption,.cap,.note){-webkit-user-select:all;user-select:all}
+ button,button *,summary,summary *,[role=switch],[role=slider]{-webkit-user-select:none;user-select:none}
+}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tabs,.top.on{background:var(--s1)}}
 /* Reduce Transparency: opaque bars */
 @media (prefers-reduced-transparency:reduce){.tabs,.top.on,.pdock{background:var(--s1);-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -2319,6 +2327,23 @@ function render(){
  pfix()
 }
 let NAVN=0;
+/* whole-text selection on touch (see the CSS above): a long press selects a word, the selection then grows to the whole text block,
+   and dragging the handles only adds or drops whole texts. Text-based check against normalised positions, so it never loops. */
+const COARSE=window.matchMedia?matchMedia('(pointer:coarse)'):{matches:false},SELNO='input,textarea,select,[contenteditable]';
+function selBlock(n){let e=n&&(n.nodeType===1?n:n.parentElement);while(e&&e.parentElement&&e!==document.body&&/^(inline|contents)/.test(getComputedStyle(e).display))e=e.parentElement;return e}
+function wholeSel(){
+ if(!COARSE.matches)return;const sel=window.getSelection&&getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount)return;
+ const ae=document.activeElement;if(ae&&ae.matches&&ae.matches(SELNO))return;
+ let a=selBlock(sel.anchorNode),b=selBlock(sel.focusNode);
+ if(!a||!b||a.closest(SELNO)||b.closest(SELNO)||a.matches('html,body,main,.view,.pan,.pbody,.sheet,.ovl')||b.matches('html,body,main,.view,.pan,.pbody,.sheet,.ovl'))return;
+ if(a!==b&&(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_PRECEDING))[a,b]=[b,a];
+ if(a.contains(b))b=a;else if(b.contains(a))a=b;
+ const w=document.createRange();w.setStart(a,0);w.setEnd(b,b.childNodes.length);const r=sel.getRangeAt(0),N=x=>x.replace(/\s+/g,' ').trim();
+ if(r.compareBoundaryPoints(Range.START_TO_START,w)<=0&&r.compareBoundaryPoints(Range.END_TO_END,w)>=0)return;
+ if(N(r.toString()).includes(N(w.toString())))return;
+ sel.setBaseAndExtent(a,0,b,b.childNodes.length);
+}
+document.addEventListener('selectionchange',wholeSel);
 /* tab bar and segment bars (data-nav). The active tab scrolls back to the top, as in iPhone apps (user 09.12.: „baue das ein“). */
 function navTo(t){
  if(t.closest('.tabs')&&t.dataset.v===cur){if(window.scrollY>0)window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
