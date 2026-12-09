@@ -290,10 +290,12 @@ button.li:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}button.l
  #v-heute .wall{flex:1 1 0;min-height:11rem;max-height:22rem}
  #v-heute .wall .word{flex:1 1 0;min-height:0;margin-top:-14px}
 }
-/* Heute stays put once it fits the screen (html.hfix from hfix()): no scrolling and no rubber band, iOS bounces even a page that fits.
-   One-finger drags on the page and the tab bar do nothing; pinch zoom stays. Large text and small screens scroll as before. */
-html.hfix,html.hfix body{overflow:hidden;overscroll-behavior:none}
-html.hfix main,html.hfix .tabs{touch-action:pinch-zoom}
+/* every page that fits the screen stays put (html.pfix from pfix()): no scrolling and no rubber band, iOS bounces even a page that fits.
+   One-finger drags on the page and the tab bar do nothing (the preset row still swipes sideways); pinch zoom stays.
+   Pages that are too long – also with large text or on small screens – scroll as before. */
+html.pfix,html.pfix body{overflow:hidden;overscroll-behavior:none}
+html.pfix main,html.pfix .tabs{touch-action:pinch-zoom}
+html.pfix .presets{touch-action:pan-x pinch-zoom}
 
 /* Training */
 .phs{display:grid;background:var(--s1);border-radius:var(--rg);overflow:hidden}
@@ -1602,15 +1604,16 @@ function skillSheet(id){
 function exSheet(k){const ex=EX[k];sheet(sheetHead(esc(ex.n))+anBox(EXAN[k],'n')+'<ul class="cues" style="font-size:var(--fs-lg);margin-top:14px">'+ex.c.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>'+(()=>{const m=S.mem[k],n=trendPts(k).length;return m&&m.best||n?'<div class="exb"><p class="cap">'+(m&&m.best?'Bestwert: '+m.best+(ex.t==='s'?' s':' Wdh')+(m.w?' · '+m.w+' kg':''):n+(n===1?' Einheit':' Einheiten'))+'</p>'+(n?'<button class="btn ghost sm" data-trend="'+k+'">Verlauf ansehen</button>':'')+'</div>':''})())}
 
 /* ================= VIEW: Timer ================= */
-let TM=null,TMcfg={r:5,w:180,p:120,prep:10},tmMode='rounds',sw={run:false,t0:0,acc:0,iv:null};
+let TM=null,TMcfg={r:5,w:180,p:120,prep:10},tmMode='rounds',sw={run:false,t0:0,acc:0,iv:null},TMX=false;/* TMX = „Runden einstellen“ open */
+document.addEventListener('toggle',e=>{if(e.target.id==='tmCfg')TMX=e.target.open},true);
 function vTimer(){
  let h='<div class="seg sub" role="group" aria-label="Timer-Art"><div><button class="'+(tmMode==='rounds'?'on':'')+'" data-tm="rounds" aria-pressed="'+(tmMode==='rounds')+'">Rundentimer</button><button class="'+(tmMode==='sw'?'on':'')+'" data-tm="sw" aria-pressed="'+(tmMode==='sw')+'">Stoppuhr</button></div></div>';
  if(tmMode==='rounds'){
   h+='<div class="tmr" id="tmBox" aria-live="polite"><div class="ph2" id="tmPh">Bereit</div><div class="big" id="tmT">'+TN(mmss(TMcfg.prep))+'</div><div class="rd" id="tmR">'+TMcfg.r+' Runden · '+mmss(TMcfg.w)+' / '+mmss(TMcfg.p)+'</div></div>';
   h+='<div class="grid3" style="margin-top:10px"><button class="btn ghost" id="tmReset">Reset</button><button class="btn" id="tmGo">Start</button><button class="btn ghost" id="tmSkip">Weiter</button></div>';
   h+='<div class="sec"><h3 class="gl">Vorlagen</h3><div class="presets">'+PRESETS.map((p,i)=>'<button class="chip" data-pre="'+i+'">'+esc(p.n)+'</button>').join('')+'</div></div>';
-  h+='<div class="sec cfg"><label class="f">Runden<input type="number" inputmode="numeric" min="1" max="50" id="cR" value="'+TMcfg.r+'"></label><label class="f">Arbeit (s)<input type="number" inputmode="numeric" min="5" id="cW" value="'+TMcfg.w+'"></label><label class="f">Pause (s)<input type="number" inputmode="numeric" min="0" id="cP" value="'+TMcfg.p+'"></label><label class="f">Vorlauf (s)<input type="number" inputmode="numeric" min="0" id="cV" value="'+TMcfg.prep+'"></label></div>';
-  h+='<div class="sec"><button class="sw" id="mute" role="switch" aria-checked="'+!S.mute+'"><span>Ton</span><i aria-hidden="true"></i></button><p class="note" style="margin:6px 16px 0">10 s vor Rundenende klackt es zweimal – wie im Thai-Gym.</p></div>';
+  h+='<details class="sec more" id="tmCfg"'+(TMX?' open':'')+'><summary>Runden einstellen · Ton</summary><div class="cfg"><label class="f">Runden<input type="number" inputmode="numeric" min="1" max="50" id="cR" value="'+TMcfg.r+'"></label><label class="f">Arbeit (s)<input type="number" inputmode="numeric" min="5" id="cW" value="'+TMcfg.w+'"></label><label class="f">Pause (s)<input type="number" inputmode="numeric" min="0" id="cP" value="'+TMcfg.p+'"></label><label class="f">Vorlauf (s)<input type="number" inputmode="numeric" min="0" id="cV" value="'+TMcfg.prep+'"></label></div>'+
+   '<div class="sec"><button class="sw" id="mute" role="switch" aria-checked="'+!S.mute+'"><span>Ton</span><i aria-hidden="true"></i></button><p class="note" style="margin:6px 16px 0">10 s vor Rundenende klackt es zweimal – wie im Thai-Gym. Gilt auch für den Player (Einstellungen → Ton).</p></div></details>';
  }else{
   h+='<div class="tmr"><div class="ph2">Stoppuhr</div><div class="big" id="swT">'+TN('0:00')+'</div></div><div class="grid2" style="margin-top:10px"><button class="btn ghost" id="swReset">Reset</button><button class="btn" id="swGo">'+(sw.run?'Pause':'Start')+'</button></div>';
  }
@@ -2284,13 +2287,14 @@ $('#player').addEventListener('input',e=>{if(e.target.id==='pVal')P.cur=+e.targe
 /* ================= routing & render ================= */
 const ROUTES={heute:'heute',training:'training',timer:'training',ernaehrung:'food',fortschritt:'progress',dna:'dna'};
 let cur='heute';
-/* Heute stays put (html.hfix, CSS next to the phone layout) when it fits the screen; re-checked whenever the page changes size
-   (render, rotation, text size). Off while a field on Heute has focus: the keyboard has to move the page. */
-const HFI='#v-heute input,#v-heute select,#v-heute textarea';let hfFocus=false;
-function hfix(){const r=document.documentElement,on=cur==='heute'&&!hfFocus&&r.scrollHeight<=innerHeight+1;r.classList.toggle('hfix',on);if(on&&window.scrollY)window.scrollTo(0,0)}
-addEventListener('resize',hfix);if(window.ResizeObserver)new ResizeObserver(()=>hfix()).observe(document.body);
-document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(HFI)){hfFocus=true;hfix()}});
-document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;hfFocus=!!(a&&a.matches&&a.matches(HFI));hfix()},300));
+/* every page (tab or segment) that fits the screen stays put (html.pfix, CSS next to the phone layout); re-checked whenever the page
+   changes size (render, new content, opened details, rotation, text size). Off while a field on the page has focus: the keyboard has to
+   move the page. Sheets, alerts, the player and the setup live outside main and scroll on their own. */
+const PFI='main input,main select,main textarea';let pfFocus=false;
+function pfix(){const r=document.documentElement,on=!pfFocus&&r.scrollHeight<=innerHeight+1;r.classList.toggle('pfix',on);if(on&&window.scrollY)window.scrollTo(0,0)}
+addEventListener('resize',pfix);if(window.ResizeObserver)new ResizeObserver(()=>pfix()).observe(document.body);
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(PFI)){pfFocus=true;pfix()}});
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;pfFocus=!!(a&&a.matches&&a.matches(PFI));pfix()},300));
 const applyTheme=()=>{document.documentElement.dataset.theme=['light','system'].includes(S.theme)?S.theme:'dark'};
 let DAY0=ymd();
 function render(){
@@ -2306,7 +2310,7 @@ function render(){
  el.innerHTML=cur==='heute'?vHeute():cur==='training'?vTraining():cur==='food'?vFood():cur==='progress'?vProgress():vDna();
  if($('#exl'))$('#exl').innerHTML=exList('');
  if(cur==='training'&&SEG.training==='timer'){if(tmMode==='rounds'){if(!TM)tmNew();tmPaint(TM)}else swPaint()}
- hfix()
+ pfix()
 }
 let NAVN=0;
 window.addEventListener('hashchange',()=>{NAVN++;render();window.scrollTo(0,0);navBar()});
@@ -2387,7 +2391,7 @@ document.addEventListener('click',e=>{
   case 'tmGo':if(TM){TM.s.run?(TM.pause(),wake(false)):(TM.start(),wake(true))}break;
   case 'tmReset':if(TM)TM.reset();break;
   case 'tmSkip':if(TM)TM.skip();break;
-  case 'mute':S.mute=!S.mute;save();render();$('#mute').focus({preventScroll:true});break;
+  case 'mute':S.mute=!S.mute;save();t.setAttribute('aria-checked',!S.mute);break;
   /* immediate like an iOS switch; no re-render, so unsaved fields above stay as typed */
   case 'sMute':S.mute=!S.mute;save();t.setAttribute('aria-checked',!S.mute);$('#sToneN').textContent=toneNote(S.mute?'mute':'');break;
   case 'sTone':toneTest();break;
@@ -2431,7 +2435,7 @@ if(!S.onb)openOnb();else if(S.spAsk)openOnb('sport');else runOffer();
 /* back in the app: iOS drops the wake lock in the background, so take it again while a session or the interval timer runs;
    redraw when the day changed since the last render (Heute moves on after midnight) */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;
- if(P||(TM&&TM.s.run)){wake(true);acResume()}if(ymd()!==DAY0)render();if(P)pRender();hfix()});
+ if(P||(TM&&TM.s.run)){wake(true);acResume()}if(ymd()!==DAY0)render();if(P)pRender();pfix()});
 /* iOS can refuse the lock right after the return (no user gesture yet, WebKit bug 255363): the next tap takes it again */
 ['pointerup','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(P||(TM&&TM.s.run)){if(!(wakeL&&!wakeL.released))wake(true);if(AC&&AC.state==='interrupted')ensureAudio();else acResume()}},{passive:true}));
 initCloud();
