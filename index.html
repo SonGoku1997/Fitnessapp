@@ -63,7 +63,7 @@ h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
 h1{font-size:var(--fs-t1);font-weight:700;letter-spacing:.01em}h2{font-size:var(--fs-t3);font-weight:600;letter-spacing:.01em}h3{font-size:var(--fs-md);font-weight:600}
 p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
-button{cursor:pointer;touch-action:manipulation}
+button,a{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 a{color:var(--acct);text-decoration:none}
 a:hover{text-decoration:underline}
@@ -292,8 +292,9 @@ button.li:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}button.l
 }
 /* every page that fits the screen stays put (html.pfix from pfix()): no scrolling and no rubber band, iOS bounces even a page that fits.
    One-finger drags on the page and the tab bar do nothing (the preset row still swipes sideways); pinch zoom stays.
-   Pages that are too long – also with large text or on small screens – scroll as before. */
-html.pfix,html.pfix body{overflow:hidden;overscroll-behavior:none}
+   Pages that are too long – also with large text or on small screens – scroll as before. Only touch-action, no overflow:hidden on
+   html/body: switching the document between scrollable and locked on every tab change could cost the first swipe on iOS. */
+html.pfix{overscroll-behavior:none}
 html.pfix main,html.pfix .tabs{touch-action:pinch-zoom}
 html.pfix .presets{touch-action:pan-x pinch-zoom}
 
@@ -1455,10 +1456,11 @@ function sheet(html){const was=!$('#sheet').hidden;if(!was)shBack=document.activ
 function closeSheet(){if($('#sheet').hidden)return;$('#sheet').hidden=true;document.body.classList.remove('tsh');$('#sheetPan').style.transform='';if($('#player').hidden)document.body.classList.remove('lock');const b=shBack;shBack=null;try{if(b&&b.isConnected)b.focus({preventScroll:true})}catch(e){}}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))closeSheet()});
 {let y0=null,dy=0;const pan=$('#sheetPan');
- pan.addEventListener('pointerdown',e=>{if(!e.target.closest('.grab')||e.target.closest('button'))return;y0=e.clientY;dy=0;pan.style.transition='none';try{pan.setPointerCapture(e.pointerId)}catch(_){}});
- pan.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);pan.style.transform=dy?'translateY('+dy+'px)':''});
+ /* passive: none of these cancel anything; a non-passive pointer listener makes iOS wait for the page before a swipe may scroll */
+ pan.addEventListener('pointerdown',e=>{if(!e.target.closest('.grab')||e.target.closest('button'))return;y0=e.clientY;dy=0;pan.style.transition='none';try{pan.setPointerCapture(e.pointerId)}catch(_){}},{passive:true});
+ pan.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);pan.style.transform=dy?'translateY('+dy+'px)':''},{passive:true});
  const end=()=>{if(y0==null)return;y0=null;pan.style.transition='';if(dy>90)closeSheet();else pan.style.transform='';dy=0};
- pan.addEventListener('pointerup',end);pan.addEventListener('pointercancel',end)}
+ pan.addEventListener('pointerup',end,{passive:true});pan.addEventListener('pointercancel',end,{passive:true})}
 const TN=x=>String(x).replace(/\d/g,'<i class="tn">$&</i>');
 const sheetHead=t=>'<div class="grab"><button class="ib" data-close aria-label="Schließen">'+ic('x')+'</button><h2 id="shT"'+(String(t).replace(/<[^>]*>|&[a-z]+;/g,'x').length>24?' class="long"':'')+'>'+t+'</h2></div>';
 /* large title per section with the profile button at the trailing edge */
@@ -1818,9 +1820,11 @@ function tcSel(i){const el=$('#tcP');if(!el||!TS)return;TS.i=Math.max(0,Math.min
  $('#tcR').innerHTML='<b class="nm">'+val+'</b><span class="cap">'+esc(det)+'</span>';
  el.setAttribute('aria-valuenow',TS.i+1);el.setAttribute('aria-valuetext',val+', '+det)}
 function tcAt(e){const el=$('#tcP');if(!el||!TS||!TS.xs.length)return;const x=e.clientX-el.getBoundingClientRect().left;let b=0;TS.xs.forEach((v,i)=>{if(Math.abs(v-x)<Math.abs(TS.xs[b]-x))b=i});if(b!==TS.i)tcSel(b)}
-document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#tcP')){TSD=true;tcAt(e)}});
-document.addEventListener('pointermove',e=>{if(e.target.closest&&e.target.closest('#tcP')&&(TSD||e.pointerType==='mouse'))tcAt(e)});
-['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{TSD=false}));
+/* passive (iPhone 09.12.: a swipe sometimes needed two tries): a non-passive pointer listener on the document makes iOS hold every
+   swipe until the page has answered, and a busy moment then swallows it. None of these call preventDefault. */
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#tcP')){TSD=true;tcAt(e)}},{passive:true});
+document.addEventListener('pointermove',e=>{if(e.target.closest&&e.target.closest('#tcP')&&(TSD||e.pointerType==='mouse'))tcAt(e)},{passive:true});
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{TSD=false},{passive:true}));
 document.addEventListener('keydown',e=>{if(!e.target||e.target.id!=='tcP'||!TS)return;const k=e.key,n=TS.pts.length-1;
  const j=k==='ArrowLeft'||k==='ArrowDown'?TS.i-1:k==='ArrowRight'||k==='ArrowUp'?TS.i+1:k==='Home'?0:k==='End'?n:null;if(j==null)return;e.preventDefault();tcSel(j)});
 addEventListener('resize',()=>{if($('#tcP'))drawTrend()});
