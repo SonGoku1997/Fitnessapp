@@ -290,6 +290,10 @@ button.li:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}button.l
  #v-heute .wall{flex:1 1 0;min-height:11rem;max-height:22rem}
  #v-heute .wall .word{flex:1 1 0;min-height:0;margin-top:-14px}
 }
+/* Heute stays put once it fits the screen (html.hfix from hfix()): no scrolling and no rubber band, iOS bounces even a page that fits.
+   One-finger drags on the page and the tab bar do nothing; pinch zoom stays. Large text and small screens scroll as before. */
+html.hfix,html.hfix body{overflow:hidden;overscroll-behavior:none}
+html.hfix main,html.hfix .tabs{touch-action:pinch-zoom}
 
 /* Training */
 .phs{display:grid;background:var(--s1);border-radius:var(--rg);overflow:hidden}
@@ -1379,18 +1383,29 @@ const rcpTags=R=>{const t=[];if(R.min)t.push('<span class="tag">'+R.min+' Min</s
 const rfChips=()=>[['veg','vegetarisch'],['gf','glutenfrei'],['lf','laktosefrei'],['q30','≤ 30 Min']].map(([k,n])=>'<button class="chip'+(RF[k]?' on':'')+'" data-rf="'+k+'" aria-pressed="'+!!RF[k]+'">'+n+'</button>').join('');
 
 /* ================= audio ================= */
-/* sound: iOS gives web audio a session that does not mix with other apps, so starting music interrupts it and the context
-   stays 'interrupted' for good. 'ambient' mixes with music (and, like before, follows the silent switch – the screen flash covers that).
-   An interrupted or suspended context is resumed on the next tap and on the return to the app. */
-let AC=null;
+/* sound: 'ambient' mixes with music and follows the silent switch (the screen flash covers that). iOS stops the context in the
+   background and on interruptions: it is resumed on the next tap, on the return to the app and before each beep; a context stuck in
+   'interrupted' is replaced on the next tap. Music masks soft sine tones, so beeps are loud triangle tones at 1–2 kHz through a limiter
+   (iPhone test 09.12.: nothing audible while music played). */
+let AC=null,ACO=null;
 try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
 function acResume(){try{if(AC&&AC.state!=='running'&&AC.state!=='closed'){const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
 function ensureAudio(){try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient'}catch(e){}
- try{if(!AC||AC.state==='closed')AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}acResume()}
-function beep(f=880,d=.2,type='sine',vol=.25){if(!AC||S.mute)return;acResume();try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.03)}catch(e){}}
-const clack=()=>{beep(1400,.06,'square',.18);setTimeout(()=>beep(1400,.06,'square',.18),150)};
-const dbl=()=>{beep(520,.18);setTimeout(()=>beep(520,.18),260)};
-const finishB=()=>{beep(880,.25);setTimeout(()=>beep(880,.25),320);setTimeout(()=>beep(1175,.6),640)};
+ try{if(AC&&AC.state==='interrupted'){try{AC.close()}catch(e){}AC=null}if(!AC||AC.state==='closed'){AC=new(window.AudioContext||window.webkitAudioContext)();ACO=null}}catch(e){}acResume()}
+function acOut(){if(!ACO){try{const c=AC.createDynamicsCompressor();c.threshold.value=-3;c.knee.value=0;c.ratio.value=20;c.attack.value=.001;c.release.value=.1;c.connect(AC.destination);ACO=c}catch(e){ACO=AC.destination}}return ACO}
+function beep(f=1500,d=.2,type='triangle',vol=.9){if(!AC||S.mute)return;acResume();try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.setValueAtTime(vol,t+d*.55);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(acOut());o.start(t);o.stop(t+d+.03)}catch(e){}}
+const clack=()=>{beep(2200,.06,'square',.45);setTimeout(()=>beep(2200,.06,'square',.45),150)};
+const dbl=()=>{beep(800,.18);setTimeout(()=>beep(800,.18),260)};
+const endB=()=>{beep(1500,.16);setTimeout(()=>beep(1500,.34),230)};
+const finishB=()=>{beep(1320,.25);setTimeout(()=>beep(1320,.25),320);setTimeout(()=>beep(2000,.6),640)};
+/* Einstellungen → Ton testen: plays the end-of-rest signal and says what iOS does with the sound */
+function toneNote(st){const base='Piept bei 3, 2, 1 und am Ende von Pause und Haltezeit, auch unter Musik. Mit Stummschalter bleibt es still, dann blinkt der Bildschirm.';
+ if(!st)return base;if(st==='mute')return 'Der Ton ist aus – schalte ihn oben ein.';if(st==='none')return 'Dieses Gerät spielt keine Töne ab. Das Blinken bleibt.';
+ if(st==='running')return 'Ton läuft. Hörst du nichts: Stummschalter prüfen und die Lautstärke hochdrehen (sie gilt für Musik und App zusammen).';
+ return 'iOS hält den Ton gerade an'+(st==='interrupted'?' (eine andere App oder ein Anruf hat Vorrang)':'')+'. Tippe noch einmal auf „Ton testen“; das Blinken kommt in jedem Fall.'}
+function toneTest(){if(S.mute){$('#sToneN').textContent=toneNote('mute');return}ensureAudio();endB();
+ setTimeout(()=>{const n=$('#sToneN');if(n)n.textContent=toneNote(AC?AC.state:'none')},450)}
 /* screen stays on while a session or the timer runs; the system releases the lock in the background (visibilitychange takes it again) */
 let wakeL=null;async function wake(on){try{if(on){if(navigator.wakeLock&&!(wakeL&&!wakeL.released))wakeL=await navigator.wakeLock.request('screen')}else if(wakeL){wakeL.release();wakeL=null}}catch(e){}}
 
@@ -1400,10 +1415,10 @@ function makeRounds(cfg,onUpd,onDone){
  const left=()=>s.run?(s.end-performance.now())/1000:s.rem;
  function go(ph,dur){s.phase=ph;s.end=performance.now()+dur*1000;s.rem=dur;s.warn=false;s.lb=-1}
  function adv(){if(s.phase==='work'){if(s.round>=cfg.rounds)return fin();if(cfg.rest>0){go('rest',cfg.rest);dbl();return}}
-  s.round++;if(s.round>cfg.rounds)return fin();go('work',cfg.work);beep(880,.45)}
+  s.round++;if(s.round>cfg.rounds)return fin();go('work',cfg.work);beep(1500,.45)}
  function fin(){s.phase='done';s.run=false;clearInterval(iv);finishB();onUpd(api);if(onDone)onDone(api)}
  function loop(){const l=left();if(s.phase==='work'&&!s.warn&&cfg.work>=30&&l<=10){s.warn=true;clack()}
-  const c=Math.ceil(l);if(s.phase!=='work'&&c<=3&&c>0&&c!==s.lb){s.lb=c;beep(660,.12)}
+  const c=Math.ceil(l);if(s.phase!=='work'&&c<=3&&c>0&&c!==s.lb){s.lb=c;beep(1000,.12)}
   if(l<=0)adv();onUpd(api)}
  const api={s,cfg,left:()=>Math.max(0,left()),
   start(){if(s.phase==='done')return;ensureAudio();if(s.phase==='ready'){go('prep',Math.max(.05,cfg.prep||0))}else s.end=performance.now()+s.rem*1000;s.run=true;clearInterval(iv);iv=setInterval(loop,100);onUpd(api)},
@@ -1954,6 +1969,8 @@ function vDna(){
    '<p class="note" style="margin:6px 16px 0" id="sKcN">'+kcNote()+'</p>'+
    '<h2 class="gl sec">Darstellung</h2><div class="list set">'+row('sTheme','Erscheinungsbild','<select id="sTheme">'+[['dark','Dunkel'],['light','Hell'],['system','Wie das Gerät']].map(([v,n])=>'<option value="'+v+'"'+((S.theme||'dark')===v?' selected':'')+'>'+n+'</option>').join('')+'</select>')+'</div>'+
    '<p class="note" style="margin:6px 16px 0">Wirkt sofort. Standard ist Dunkel; „Wie das Gerät“ folgt dem Erscheinungsbild deines iPhones.</p>'+
+   '<h2 class="gl sec">Ton</h2><div class="list set"><div class="li"><button class="sw" id="sMute" role="switch" aria-checked="'+!S.mute+'"><span>Ton</span><i aria-hidden="true"></i></button></div><button class="li lnk" id="sTone">Ton testen</button></div>'+
+   '<p class="note" style="margin:6px 16px 0" id="sToneN" aria-live="polite">'+toneNote()+'</p>'+
    '<h2 class="gl sec">Plan</h2><div class="list"><button class="li" id="sSport"><span class="grow">Sportarten ändern</span>'+ic('r','chev')+'</button><button class="li" id="sOnb"><span class="grow">Einrichtung neu starten</span>'+ic('r','chev')+'</button></div></div>';
   h+='<h2 class="gl sec">DNA-Paket</h2><div class="list"><div class="li"><span class="grow">Paket</span><span class="muted" id="sPkg">'+esc(pkgLabel())+'</span></div>'+
    (PKIN?'<button class="li lnk" id="sPkgX">DNA-Paket exportieren</button>':'<button class="li lnk" data-pkload>'+(PK?'Anderes Paket laden':'DNA-Paket laden')+'</button>'+(PK?'<button class="li lnk dst" id="sPkgRm">DNA-Paket entfernen</button>':''))+'</div>'+
@@ -2184,13 +2201,13 @@ function pRender(){
 }
 function pTick(){const el=$('#pEl');if(el)el.textContent=mmss((Date.now()-P.t0)/1000);const st=pStep();
  if(P.mode==='rest'||P.mode==='hold'||P.mode==='prep'){const tot=P.mode==='rest'?P.restLen:P.mode==='hold'?P.holdLen:PREP,l=(P.end-Date.now())/1000;const t=$('#pT');if(t)t.innerHTML=TN(P.mode==='prep'?String(Math.max(0,Math.ceil(l))):mmss(l));const r=$('#pRing');if(r)r.setAttribute('stroke-dashoffset',String(276.5*(1-Math.max(0,l)/tot)));
-  const c=Math.ceil(l);if(c<=3&&c>0&&c!==P.lb){P.lb=c;beep(660,.1)}
-  if(l<=0){if(P.mode==='rest'){beep(880,.35);P.mode='idle';P.cur=null;pRender();pFlash()}else if(P.mode==='prep')startHold(P.prepFor);else{beep(880,.4);logSet(P.holdLen,true);pFlash()}}}
+  const c=Math.ceil(l);if(c<=3&&c>0&&c!==P.lb){P.lb=c;beep(1000,.12)}
+  if(l<=0){if(P.mode==='rest'){endB();P.mode='idle';P.cur=null;pRender();pFlash()}else if(P.mode==='prep')startHold(P.prepFor);else{endB();logSet(P.holdLen,true);pFlash()}}}
  if(st&&st.type==='timer'&&P.trun){P.tleft=Math.max(0,(P.tend-Date.now())/1000);const t=$('#pT');if(t)t.innerHTML=TN(mmss(P.tleft));if(P.tleft<=0){P.trun=false;finishB();pRender()}}}
 /* time is up: the screen lights up (class removed after the animation; a new render also removes it) */
 let FLT=0;function pFlash(){const pl=$('#player');if(!pl||pl.hidden)return;pl.classList.remove('flash');void pl.offsetWidth;pl.classList.add('flash');clearTimeout(FLT);FLT=setTimeout(()=>pl.classList.remove('flash'),1500)}
-function startPrep(sec){P.mode='prep';P.prepFor=sec;P.end=Date.now()+PREP*1000;P.lb=-1;beep(660,.1);pRender()}
-function startHold(sec){P.mode='hold';P.holdLen=sec;P.end=Date.now()+sec*1000;P.lb=-1;beep(880,.2);pRender()}
+function startPrep(sec){P.mode='prep';P.prepFor=sec;P.end=Date.now()+PREP*1000;P.lb=-1;beep(1000,.12);pRender()}
+function startHold(sec){P.mode='hold';P.holdLen=sec;P.end=Date.now()+sec*1000;P.lb=-1;beep(1500,.2);pRender()}
 function startRest(sec){P.mode='rest';P.restLen=sec;P.end=Date.now()+sec*1000;P.lb=-1;pRender()}
 function logSet(val,fromHold){const st=pStep(),a=(P.vals[st.key]=P.vals[st.key]||[]);a.push(val);const w=$('#plW');if(w&&w.value!=='')P.w[st.key]=+w.value;P.cur=null;
  if(st.type==='chks'&&fromHold){P.done[P.i]=1;pNextOpen();return}
@@ -2244,7 +2261,7 @@ $('#player').addEventListener('click',e=>{if(!P)return;const t=e.target.closest(
  if(t.id==='pPrev')return pPrev();if(t.id==='pNext')return pNext();
  if(t.dataset.pset!=null)return psetSheet(+t.dataset.pset);
  if(t.dataset.st){const i=$('#pVal');i.value=Math.max(0,(+i.value||0)+(+t.dataset.st));P.cur=+i.value;return}
- if(t.id==='pLog'){const v=+$('#pVal').value||0;beep(740,.08);logSet(v);return}
+ if(t.id==='pLog'){const v=+$('#pVal').value||0;beep(1250,.08,'triangle',.5);logSet(v);return}
  if(t.id==='pHold')return startPrep(suggest(st));
  if(t.id==='pHoldL')return startPrep(st.v);
  if(t.id==='pPrepX'){P.mode='idle';pRender();return}
@@ -2256,7 +2273,7 @@ $('#player').addEventListener('click',e=>{if(!P)return;const t=e.target.closest(
  if(t.dataset.rate){P.rates[st.key]=t.dataset.rate;pNextOpen();return}
  if(t.id==='pDoneStep'){if(st.type==='chk'||st.type==='chks'||st.type==='timer'||st.type==='rounds'){(P.vals[st.key]=P.vals[st.key]||[]);}P.done[P.i]=1;pNextOpen();return}
  if(t.id==='pClub'){P.club.dur=+$('#cDur').value||P.club.dur;P.club.note=$('#cNote').value.trim();P.done[P.i]=1;pNextOpen();return}
- if(t.id==='pTim'){if(P.trun){P.trun=false;P.tleft=Math.max(0,(P.tend-Date.now())/1000)}else{const l=P.tleft!=null?P.tleft:st.v;P.tend=Date.now()+l*1000;P.trun=true;beep(880,.2)}pRender();return}
+ if(t.id==='pTim'){if(P.trun){P.trun=false;P.tleft=Math.max(0,(P.tend-Date.now())/1000)}else{const l=P.tleft!=null?P.tleft:st.v;P.tend=Date.now()+l*1000;P.trun=true;beep(1500,.2)}pRender();return}
  if(t.id==='tmGo'&&PR){PR.s.run?PR.pause():PR.start();return}if(t.id==='tmReset'&&PR){PR.reset();return}if(t.id==='tmSkip'&&PR){PR.skip();return}
  if(t.dataset.rpe){P.rpe=+t.dataset.rpe;P.club.note=(($('#dNote')||{}).value||P.club.note);const dd=$('#dDur');const keep=dd?dd.value:null;pRender();if(keep&&$('#dDur'))$('#dDur').value=keep;return}
  if(t.id==='pSave')return pSave();
@@ -2267,6 +2284,13 @@ $('#player').addEventListener('input',e=>{if(e.target.id==='pVal')P.cur=+e.targe
 /* ================= routing & render ================= */
 const ROUTES={heute:'heute',training:'training',timer:'training',ernaehrung:'food',fortschritt:'progress',dna:'dna'};
 let cur='heute';
+/* Heute stays put (html.hfix, CSS next to the phone layout) when it fits the screen; re-checked whenever the page changes size
+   (render, rotation, text size). Off while a field on Heute has focus: the keyboard has to move the page. */
+const HFI='#v-heute input,#v-heute select,#v-heute textarea';let hfFocus=false;
+function hfix(){const r=document.documentElement,on=cur==='heute'&&!hfFocus&&r.scrollHeight<=innerHeight+1;r.classList.toggle('hfix',on);if(on&&window.scrollY)window.scrollTo(0,0)}
+addEventListener('resize',hfix);if(window.ResizeObserver)new ResizeObserver(()=>hfix()).observe(document.body);
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(HFI)){hfFocus=true;hfix()}});
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;hfFocus=!!(a&&a.matches&&a.matches(HFI));hfix()},300));
 const applyTheme=()=>{document.documentElement.dataset.theme=['light','system'].includes(S.theme)?S.theme:'dark'};
 let DAY0=ymd();
 function render(){
@@ -2282,6 +2306,7 @@ function render(){
  el.innerHTML=cur==='heute'?vHeute():cur==='training'?vTraining():cur==='food'?vFood():cur==='progress'?vProgress():vDna();
  if($('#exl'))$('#exl').innerHTML=exList('');
  if(cur==='training'&&SEG.training==='timer'){if(tmMode==='rounds'){if(!TM)tmNew();tmPaint(TM)}else swPaint()}
+ hfix()
 }
 let NAVN=0;
 window.addEventListener('hashchange',()=>{NAVN++;render();window.scrollTo(0,0);navBar()});
@@ -2364,6 +2389,8 @@ document.addEventListener('click',e=>{
   case 'tmSkip':if(TM)TM.skip();break;
   case 'mute':S.mute=!S.mute;save();render();$('#mute').focus({preventScroll:true});break;
   /* immediate like an iOS switch; no re-render, so unsaved fields above stay as typed */
+  case 'sMute':S.mute=!S.mute;save();t.setAttribute('aria-checked',!S.mute);$('#sToneN').textContent=toneNote(S.mute?'mute':'');break;
+  case 'sTone':toneTest();break;
   case 'sKc':S.profile.kcalOn=!KC();save();t.setAttribute('aria-checked',KC());document.querySelectorAll('.kconly').forEach(r=>r.hidden=!KC());$('#sKcN').textContent=kcNote();break;
   case 'tUndo':{const f=UNDO;UNDO=null;$('#toast').classList.remove('on');if(f)f();break}
   case 'swGo':if(sw.run){sw.acc+=(performance.now()-sw.t0)/1000;sw.run=false;clearInterval(sw.iv)}else{sw.t0=performance.now();sw.run=true;sw.iv=setInterval(swPaint,100)}render();break;
@@ -2404,9 +2431,9 @@ if(!S.onb)openOnb();else if(S.spAsk)openOnb('sport');else runOffer();
 /* back in the app: iOS drops the wake lock in the background, so take it again while a session or the interval timer runs;
    redraw when the day changed since the last render (Heute moves on after midnight) */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;
- if(P||(TM&&TM.s.run)){wake(true);acResume()}if(ymd()!==DAY0)render();if(P)pRender()});
+ if(P||(TM&&TM.s.run)){wake(true);acResume()}if(ymd()!==DAY0)render();if(P)pRender();hfix()});
 /* iOS can refuse the lock right after the return (no user gesture yet, WebKit bug 255363): the next tap takes it again */
-['pointerup','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(P||(TM&&TM.s.run)){if(!(wakeL&&!wakeL.released))wake(true);acResume()}},{passive:true}));
+['pointerup','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(P||(TM&&TM.s.run)){if(!(wakeL&&!wakeL.released))wake(true);if(AC&&AC.state==='interrupted')ensureAudio();else acResume()}},{passive:true}));
 initCloud();
 initDL();
 try{if(!window.claude&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
