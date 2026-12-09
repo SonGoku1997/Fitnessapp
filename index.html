@@ -431,7 +431,7 @@ button.e:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;padding-bottom:var(--sab);background:var(--mat);-webkit-backdrop-filter:saturate(140%) blur(18px);backdrop-filter:saturate(140%) blur(18px);box-shadow:inset 0 .5px 0 var(--matb)}
 .tabs>div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:3px max(8px,var(--sar)) 2px max(8px,var(--sal))}
 .tabs a{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-height:calc(var(--tabh) - 5px);border-radius:10px;color:var(--mute);text-decoration:none;font-size:min(var(--fs-c2),12px);font-weight:600;letter-spacing:.01em;white-space:nowrap;transition:color .15s var(--ease),background-color .2s var(--ease)}
-.tabs a:hover{text-decoration:none;color:var(--ink)}
+@media (hover:hover){.tabs a:hover{text-decoration:none;color:var(--ink)}}/* no sticky hover after a tap on the iPhone */
 .tabs a svg{width:25px;height:25px}
 .tabs a.on{color:var(--acct)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tabs,.top.on{background:var(--s1)}}
@@ -2322,6 +2322,15 @@ window.addEventListener('hashchange',()=>{NAVN++;render();window.scrollTo(0,0);n
 const VT={heute:'Heute',training:'Training',food:'Ernährung',progress:'Fortschritt',dna:'DNA-Profil'};
 function navBar(){const on=window.scrollY>(cur==='dna'?84:44);$('#top').classList.toggle('on',on)}
 window.addEventListener('scroll',navBar,{passive:true});
+/* fixed bars switch on the lifted finger (iPhone 09.12.): after a fling the page glides on invisibly for a moment; a tap then
+   only stops the gliding and WebKit sends no click. Unlike in native apps the tab bar sits on the scrolling page, so a tab needed
+   a second tap. pointerup still arrives: a short tap without movement clicks the tab (or Zurück) itself, and the real click
+   that usually follows is swallowed, so Zurück never goes back twice. Mouse and keyboard keep the plain click. */
+const FTS='.tabs a[data-v],#navBack';let FT=null,FTC=null;
+document.addEventListener('pointerdown',e=>{FTC=null;const t=e.pointerType!=='mouse'&&e.isPrimary&&e.target.closest&&e.target.closest(FTS);FT=t?{t,x:e.clientX,y:e.clientY,s:e.timeStamp,id:e.pointerId}:null},{passive:true});
+document.addEventListener('pointerup',e=>{const f=FT;FT=null;if(!f||e.pointerId!==f.id||e.timeStamp-f.s>600||Math.hypot(e.clientX-f.x,e.clientY-f.y)>10||f.t.hidden)return;FTC={t:f.t,s:performance.now()};f.t.click()},{passive:true});
+document.addEventListener('pointercancel',()=>{FT=null},{passive:true});
+document.addEventListener('click',e=>{if(FTC&&e.isTrusted&&performance.now()-FTC.s<1000&&FTC.t.contains(e.target)){FTC=null;e.preventDefault();e.stopImmediatePropagation()}},true);
 
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,[data-go]');if(!t||t.closest('#player'))return;
