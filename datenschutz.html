@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1c1c1b">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon-192.png">
+<title>Hybrid · Datenschutz</title>
+<style>
+:root{color-scheme:dark;--bg:#1c1c1b;--ink:#f2efe8;--mute:#b9b4aa;--line:#3a3936;--acc:#ff7a1a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+ padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 32px) calc(env(safe-area-inset-left) + 20px)}
+main{max-width:40rem;margin:0 auto}
+h1{font-size:2rem;line-height:1.1;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.02em}
+h2{font-size:1.15rem;line-height:1.25;margin:28px 0 6px}
+p,ul{margin:0 0 10px}
+ul{padding-left:1.2em}
+li+li{margin-top:4px}
+.sub,.foot{color:var(--mute);font-size:.88rem}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--acc);font-weight:600;text-decoration:none}
+.back:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0 8px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">‹ Zurück zur App</a>
+<h1>Datenschutz</h1>
+<p class="sub">Hybrid · Trainings-App für einen Freundeskreis · Stand 12.12.2026</p>
+
+<h2>Wer ist verantwortlich?</h2>
+<p>Giancarlo betreibt Hybrid privat für Freunde, ohne Werbung und ohne Geld. Kontakt: am einfachsten persönlich, auf dem Weg, auf dem du deinen Einladungscode bekommen hast.</p>
+
+<h2>Was auf deinem Gerät bleibt</h2>
+<p>Training, Plan, Ruhepuls, Gewicht, Beschwerden, Ernährung, Notizen und ein DNA-Paket, falls du eins lädst, speichert die App nur auf deinem Gerät (im Speicher des Browsers bzw. der iPhone-App). Niemand sonst sieht sie, auch der Betreiber nicht. Eine Cloud-Sicherung gibt es nicht: Sicherungen machst du selbst als Datei (Einstellungen → Daten).</p>
+
+<h2>Konto und Freunde (Supabase)</h2>
+<p>Für Konto und Freunde nutzt die App den Dienst Supabase (Supabase Inc.), Server-Region Frankfurt (EU). Dort liegen:</p>
+<ul>
+<li>deine E-Mail-Adresse, dein Benutzername und der Einladungscode, mit dem du dich registriert hast; das Passwort nur als Prüfwert, lesen kann es niemand,</li>
+<li>deine Freundschaften, Anfragen und Reaktionen („Respekt“, „Gib Gas“),</li>
+<li>sobald du mindestens einen Freund hast: deine Einheiten (Tag, Einheit, Dauer, Anstrengung), dein Wochenstand, Rekorde und Skill-Stufen.</li>
+</ul>
+<p>Sehen können das nur du und deine bestätigten Freunde; das regeln Zugriffsregeln in der Datenbank. Giancarlo hat als Betreiber Zugang zum Verwaltungsbereich von Supabase und kann diese Daten dort technisch einsehen, zum Beispiel um dir ein neues Passwort zu setzen. Ruhepuls, Gewicht, Beschwerden, Ernährung, Notizen und DNA gehen nie zu Supabase.</p>
+<p>Grundlage ist, dass du die App nutzt und dich selbst dafür anmeldest (Art. 6 Abs. 1 lit. b DSGVO). Die Daten bleiben, bis du dein Konto löschst.</p>
+
+<h2>Apple Health (nur iPhone-App)</h2>
+<p>Wenn du es erlaubst, liest die iPhone-App Ruhepuls, Gewicht und Trainings aus Apple Health. Einheiten nach Health schreiben kannst du in den Einstellungen einschalten (anfangs aus). Diese Werte bleiben auf deinem iPhone. Übernimmst du ein Training aus Health als Einheit, ist es danach eine normale Einheit und erscheint wie jede andere bei deinen Freunden.</p>
+
+<h2>Barcode-Suche (Open Food Facts)</h2>
+<p>Suchst oder scannst du einen Barcode, schickt die App diese Nummer an Open Food Facts (offene Lebensmittel-Datenbank, Frankreich), um die Nährwerte zu holen. Wie jede Website sieht der Dienst dabei deine IP-Adresse. Sonst geht nichts mit. Ohne Barcode findet keine Anfrage statt.</p>
+
+<h2>Webseite (GitHub Pages)</h2>
+<p>Die Web-App liegt bei GitHub Pages (GitHub Inc., USA). Beim Aufruf verarbeitet GitHub die technisch nötigen Daten wie deine IP-Adresse, um die Seite auszuliefern, und speichert sie kurz in Server-Protokollen. Die iPhone-App bringt die Seite selbst mit. Die App setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und lädt keine Schriften oder Bilder von fremden Servern.</p>
+
+<h2>Exporte</h2>
+<p>Sicherung, CSV-Export und Wochenrückblick entstehen auf deinem Gerät. Wohin du sie schickst, entscheidest du. Die Sicherung enthält das DNA-Paket nur, wenn du das in den Einstellungen einschaltest, der Wochenrückblick Ruhepuls, Gewicht und Ernährung nur, wenn du das beim Teilen auswählst.</p>
+
+<h2>Löschen</h2>
+<ul>
+<li>Einstellungen → Konto → „Konto löschen“ entfernt dein Konto und alles, was deine Freunde von dir sehen.</li>
+<li>Einstellungen → Daten → „Neu anfangen“ löscht alles auf diesem Gerät.</li>
+<li>Einen Freund kannst du jederzeit entfernen; danach sieht er nichts mehr von dir.</li>
+</ul>
+
+<h2>Deine Rechte</h2>
+<p>Du kannst Auskunft über deine Daten verlangen, sie berichtigen oder löschen lassen, die Verarbeitung einschränken lassen, ihr widersprechen und eine Kopie in einem gängigen Format bekommen (Art. 15–21 DSGVO). Melde dich dafür bei Giancarlo. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+
+<hr>
+<p class="foot">Hybrid gibt keine medizinische Beratung.</p>
+<a class="back" href="./">‹ Zurück zur App</a>
+</main>
+</body>
+</html>

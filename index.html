@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hybrid</title>
 <meta name="claude:search" content="Persönliche Trainings- und Ernährungs-App für Hybridsport: Calisthenics, Krafttraining, Kampfsport und Fußball – beim ersten Öffnen wählst du deine Sportarten, daraus entsteht der Wochenplan. Geführte Einheiten mit animierten Übungen, kurzer Beschwerden-Abfrage vor dem Start, Satz- und Pausentimer, Skill-Stufen zum Freischalten (Handstand, Planche, Front Lever, Back Lever, Human Flag …), Rundentimer unter Training, Wochenrückblick mit CSV-Export, Protein- und Wasserziel (Kalorien optional), Sicherung als Datei und ein optionales DNA-Paket mit Hinweisen aus dem Gentest, 28-Tage-Menüplan und Rezepten. Design „Street-Workout + Raster“ (Betonwand, Kreide, Schablonenschrift, Rasterpunkte) nach Apples Human Interface Guidelines: Dynamic Type, gruppierte Listen, Tab-Leiste, Sheets, hell und dunkel; der Wochenplan lässt sich pro Tag und pro Woche frei anpassen.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://immscoteuixqgcsrntxh.supabase.co https://world.openfoodfacts.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<style id="fb">html{display:none!important}</style>
+<script>if(window.self===window.top){var fb=document.getElementById('fb');fb.parentNode.removeChild(fb)}else{try{window.top.location=window.self.location.href}catch(e){}}</script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1c1c1b">
 <link rel="manifest" href="manifest.webmanifest">
@@ -678,6 +681,7 @@ select.mv{display:block;margin-top:8px;min-height:44px;width:auto;max-width:100%
 .au .obb{padding-top:calc(var(--sat) + 12px)}
 .au .seg{margin:0 0 14px}
 .au form{display:grid;gap:14px}
+.au #auX{margin:0 0 14px}
 .au .fh{font-size:var(--fs-xs);color:var(--mute)}
 .au .aulnk{justify-self:start;min-height:44px;border:0;background:none;padding:0;font-size:var(--fs-sm);font-weight:600}
 .au .auinfo{margin-top:18px}.au .auinfo h3{font-family:var(--cond);font-size:var(--fs-lg);font-weight:800;text-transform:uppercase;letter-spacing:.03em;line-height:1.1;margin-bottom:6px}
@@ -752,8 +756,20 @@ select.mv{display:block;margin-top:8px;min-height:44px;width:auto;max-width:100%
 const PKG=/*__PKG__*/null;
 const PKK='hybriddna.pkg';
 const pkgOk=p=>!!(p&&typeof p==='object'&&p.kind==='dna-paket'&&p.v===1);
+/* files and stored JSON (review 12.12., S-01): no key can reach Object.prototype – JSON.parse drops them (JSAFE), merge() skips them */
+const BADK=new Set(['__proto__','constructor','prototype']),JSAFE=(k,v)=>BADK.has(k)?undefined:v,isO=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+/* a package from a file is a trust boundary: only its known parts with the right type; no text can open a tag („<“ before a letter) or
+   leave an attribute („"“), and patch may only add the hint fields (EX.c, SKILLS.dna, SESS.dna). The real package passes unchanged;
+   the one built into the artifact (PKG) is not touched. */
+const PKT={app:'s',made:'s',label:'s',name:'s',menus:'a',recipes:'a',foods:'o',dna:'a',tips:'a',micros:'a',flags:'a',nut:'o',peak:'n',t:'o',prof:'o',hints:'a',patch:'o'},PKP={EX:'c',SKILLS:'dna',SESS:'dna'};
+function pkgClean(p){if(!pkgOk(p))return null;const tx=s=>s.replace(/"/g,'”').replace(/<(?=[A-Za-z\/!?])/g,'‹');
+ const deep=(v,d)=>d>8?undefined:typeof v==='string'?tx(v).slice(0,5000):typeof v==='number'?(isFinite(v)?v:undefined):typeof v==='boolean'||v===null?v:
+  Array.isArray(v)?v.slice(0,3000).map(x=>deep(x,d+1)).filter(x=>x!==undefined):isO(v)?Object.fromEntries(Object.keys(v).filter(k=>!BADK.has(k)).slice(0,3000).map(k=>[tx(k),deep(v[k],d+1)]).filter(e=>e[1]!==undefined)):undefined;
+ const o={kind:'dna-paket',v:1};for(const k in PKT){const x=p[k],t=PKT[k];if(x!=null&&(t==='a'?Array.isArray(x):t==='o'?isO(x):typeof x===(t==='n'?'number':'string'))){const c=deep(x,0);if(c!==undefined)o[k]=c}}
+ if(o.patch){const pa={};for(const n in PKP){const f=PKP[n],src=isO(o.patch[n])?o.patch[n]:null;if(!src)continue;pa[n]={};for(const id in src)if(isO(src[id])&&src[id][f]!=null)pa[n][id]={[f]:src[id][f]}}o.patch=pa}
+ return o}
 let PK=null;
-try{PK=pkgOk(PKG)?PKG:JSON.parse(localStorage.getItem(PKK)||'null');if(!pkgOk(PK))PK=null}catch(e){PK=null}
+try{PK=pkgOk(PKG)?PKG:pkgClean(JSON.parse(localStorage.getItem(PKK)||'null',JSAFE))}catch(e){PK=null}
 const PKIN=pkgOk(PKG);
 /* extra text from the package (empty without one) */
 const DT=k=>(PK&&PK.t&&typeof PK.t[k]==='string'&&PK.t[k])||'';
@@ -767,8 +783,9 @@ let MENUS=[],RECIPES=[],FOODS={};
 const SBC=/*__SB__*/{"url": "https://immscoteuixqgcsrntxh.supabase.co", "key": "sb_publishable_H89Duy4_KCliQSzEeRt9_Q_RjWeQL9V"};
 const FX=!!(SBC&&SBC.url&&SBC.key)&&!window.claude;
 const AUK='hybriddna.auth',FXK='hybriddna.fx',FXC='hybriddna.fxc';
+let AUG=0;/* session generation (review 12.12., S-02): +1 on logout/lost and on every new login */
 let AU=null;try{AU=FX?JSON.parse(localStorage.getItem(AUK)||'null'):null;if(!AU||!AU.rt||!AU.uid)AU=null}catch(e){AU=null}
-let FXD=null,FXT=0,FXA=0,FXCT=0,FXE='',FXL=null,FXPT=0,FXPB=false,FXPA=false,FXIN=false,FXS0=0,FXMSG=null,FXQ='',FXBZ=false,AUM='in',AUX=null,AUB=false;
+let FXLG=0,FXD=null,FXT=0,FXA=0,FXCT=0,FXE='',FXL=null,FXPT=0,FXPB=false,FXPA=false,FXIN=false,FXS0=0,FXMSG=null,FXQ='',FXBZ=false,AUM='in',AUX=null,AUB=false;
 
 /* ================= helpers ================= */
 const $=(s,r=document)=>r.querySelector(s);
@@ -1339,7 +1356,7 @@ const PRESETS=[{n:'5×3',k:1,art:1,r:5,w:180,p:120},{n:'Sparring 3×3',k:1,r:3,w
  if(Array.isArray(PK.menus))MENUS=PK.menus;if(Array.isArray(PK.recipes))RECIPES=PK.recipes;if(PK.foods&&typeof PK.foods==='object')FOODS=PK.foods;
  if(Array.isArray(PK.dna))DNA=PK.dna;if(Array.isArray(PK.tips))TIPS=PK.tips;if(Array.isArray(PK.micros))MICROS=PK.micros;
  if(Array.isArray(PK.flags))FLAGS=PK.flags.map(f=>{try{return [new RegExp(f[0],f[1]),String(f[2])]}catch(e){return null}}).filter(Boolean);
- const pa=PK.patch||{},L={EX,SKILLS,SESS};for(const n in L)for(const id in pa[n]||{})if(L[n][id])Object.assign(L[n][id],pa[n][id]);
+ const pa=PK.patch||{},L={EX,SKILLS,SESS};for(const n in L)for(const id in pa[n]||{})if(L[n][id]&&pa[n][id]&&pa[n][id][PKP[n]]!=null)L[n][id][PKP[n]]=pa[n][id][PKP[n]];
 })();
 const HASM=()=>MENUS.length>=28;
 
@@ -1354,10 +1371,10 @@ function defaults(){
   sp:{cali:0,gym:0,kampf:false,fuss:false,art:'Muay Thai'},thai:[],fuss:[],week:null,wk:{},theme:'dark',
   levels:{handstand:1,hspu:1,planche:0,frontlever:1,backlever:0,muscleup:2,lsit:1,humanflag:0,pistol:0},fok:{},
   mem:{},logs:[],rhr:{},bw:{},food:{},eat:{},fr:[],prlog:[],lvlog:[],
-  hk:{on:false,wr:true,last:0,q:[],w:{},seen:{},sug:[],hr:{},hb:{}}};
+  hk:{on:false,wr:false,last:0,q:[],w:{},seen:{},sug:[],hr:{},hb:{}}};
 }
-function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))a[k]=merge(a[k],b[k]);else a[k]=b[k]}return a}
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LSK)||'null');if(j&&j.v)return merge(defaults(),j)}catch(e){}return defaults()}
+function merge(a,b){for(const k of Object.keys(b)){if(BADK.has(k))continue;const x=b[k];if(isO(x)&&isO(a[k])&&Object.prototype.hasOwnProperty.call(a,k))a[k]=merge(a[k],x);else a[k]=x}return a}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LSK)||'null',JSAFE);if(j&&j.v)return merge(defaults(),j)}catch(e){}return defaults()}
 function migrate(){
  const clean=w=>w.map(d=>[...new Set((d||[]).map(x=>x==='kraftA'?'legs':x).filter(x=>SESS[x]&&!SESS[x].old))]);
  if(!S.wk||typeof S.wk!=='object'||Array.isArray(S.wk))S.wk={};
@@ -1447,7 +1464,9 @@ const hkOver=(a0,a1,b0,b1)=>a0<b1+HKPAD&&b0<a1+HKPAD;
 /* the same training (review 11.12.): near in time (±HKPAD) with the same sport, or – another sport – overlapping for at least half of the
    LONGER one (second review 11.12.: half of the shorter one let a 20-minute walk at the end swallow a 90-minute session). sA/sB = sport of the app ('studio', 'kampf', 'fuss', '' = other). Health.swift
    checks the same before writing (list „same“ = Health kinds of that sport). */
-const hkSame=(a0,a1,sA,b0,b1,sB)=>{const ov=Math.min(a1,b1)-Math.max(a0,b0),lg=Math.max(a1-a0,b1-b0);return (!!sA&&sA===sB&&hkOver(a0,a1,b0,b1))||(lg>0&&ov>0&&ov>=lg/2)};
+/* two different known sports are never the same training (review 12.12., H-01: strength 9:00–10:30 and Thai 9:45–10:50 were merged,
+   the own Health entry deleted): the half-of-the-longer rule only applies when one side's sport is unknown (walk, run, recovery) */
+const hkSame=(a0,a1,sA,b0,b1,sB)=>{const ov=Math.min(a1,b1)-Math.max(a0,b0),lg=Math.max(a1-a0,b1-b0);return (!!sA&&sA===sB&&hkOver(a0,a1,b0,b1))||((!sA||!sB)&&lg>0&&ov>0&&ov>=lg/2)};
 const hkSameKinds=sp=>sp?Object.keys(HKSP).filter(k=>HKSP[k]===sp):[];
 /* a workout is covered when a log links to it, is the same training (hkSame) or (log without times) has the same sport on that day */
 const hkCovered=w=>S.logs.some(l=>l.hk===w.u||(l.t0&&l.t1?hkSame(l.t0,l.t1,hkSport(l.s),w.s,w.e,HKSP[w.a]):l.d===w.d&&hkSport(l.s)===HKSP[w.a]));
@@ -1491,19 +1510,21 @@ async function hkPush(wo,live=()=>true){const H=S.hk,now=Date.now(),all=(wo||[])
   if(!live())return c;
   delete H.w[id];if(l){l.hk=by.u;H.seen[by.u]=l.d}c.back++}
  return c}
-let HKBUSY=false,HKERR='',HKT=null,HKGEN=0;/* HKGEN: +1 when Health is switched on or off – an answer of an older sync is dropped */
+let HKBUSY=false,HKERR='',HKT=null,HKGEN=0,HKRE=0;/* HKGEN: +1 when Health is switched on or off – an answer of an older sync is dropped */
 const hkTyping=()=>{const a=document.activeElement;return !!(a&&a.matches&&a.matches('input,textarea,select'))};
 /* mode: 'manual' (toast with the result), 'due' (a queued session is due), none = app start or back in the app (at most once a minute) */
-async function hkSync(mode){if(!NAT||!S.hk.on||HKBUSY)return null;const manual=mode==='manual';if(!mode&&Date.now()-(S.hk.last||0)<6e4){hkSoon();return null}
+/* review 12.12., H-02: switched off and on while Health was still answering → the old answer is dropped (live) and, once it is done,
+   one fresh sync for the current setting runs (HKRE); messages only while the setting that asked is still on */
+async function hkSync(mode){if(!NAT||!S.hk.on)return null;if(HKBUSY){if(mode==='manual')HKRE=1;return null}const manual=mode==='manual';if(!mode&&Date.now()-(S.hk.last||0)<6e4){hkSoon();return null}
  HKBUSY=true;let c=null;const g=HKGEN,live=()=>S.hk.on&&HKGEN===g;
  try{const now=Date.now(),q0=S.hk.q.map(id=>(S.logs.find(x=>x.id===id)||{}).t0).filter(Boolean).map(t=>t-HKD);
   const r=(await nat('health.read',{since:Math.min(Math.max(now-30*HKD,(S.hk.last||0)-3*HKD),now-8*HKD,...q0)},HKTO))||{};
   if(!live())return null;/* switched off while Health was answering: take nothing */
   const tk=hkTake(r);c=Object.assign(tk,await hkPush(r.wo,live));if(live()){S.hk.last=now;HKERR=''}save();
   if((c.rhr||c.bw||c.sug||c.wr||c.back)&&!hkTyping())render();
-  if(manual)toast(hkSum(c));
- }catch(e){HKERR=String(e&&e.message||e).slice(0,120);if(manual)toast('Apple Health: '+HKERR)}
- finally{HKBUSY=false}
+  if(manual&&live())toast(hkSum(c));
+ }catch(e){if(live()){HKERR=String(e&&e.message||e).slice(0,120);if(manual)toast('Apple Health: '+HKERR)}}
+ finally{HKBUSY=false;if(HKRE){HKRE=0;if(S.hk.on)setTimeout(()=>hkSync('manual'),0)}}
  hkSoon();hkPaint();return c}
 /* while the app is open: sync again when the next queued session is due */
 function hkSoon(){clearTimeout(HKT);HKT=null;if(!NAT||!S.hk.on)return;
@@ -1537,7 +1558,7 @@ let HKS={rpe:7};
 function hkSheet(){const x=hkSug();if(!x){closeSheet();return}const n=S.hk.sug.length,a=new Date(x.t0),b=new Date(x.t1),hm=d=>pad(d.getHours())+':'+pad(d.getMinutes()),s=SESS[x.s];
  sheet(sheetHead('Training aus Health')+(n>1?'<p class="cap" style="text-align:center;margin:0">1 von '+n+'</p>':'')+
   '<div class="card" style="margin-top:12px"><b style="font-size:var(--fs-lg)">'+esc(HKN[x.a]||'Training')+'</b><br><span class="cap">'+esc(hkWhen(x).replace(/^am /,'')+', '+hm(a)+'–'+hm(b)+' Uhr · '+Math.round((x.t1-x.t0)/6e4)+' Min'+(x.src?' · '+x.src:''))+'</span></div>'+
-  '<p style="margin:14px 0 0">Eintragen als <b>'+esc(s.k+' · '+s.n)+'</b>. Die App schreibt nichts zurück nach Health – das Training steht dort schon.</p>'+
+  '<p style="margin:14px 0 0">Eintragen als <b>'+esc(s.k+' · '+s.n)+'</b>. Die App schreibt nichts zurück nach Health – das Training steht dort schon.'+(FX?' Deine Freunde sehen es wie jede Einheit (Tag, Sport, Dauer, Anstrengung).':'')+'</p>'+
   '<h3 style="margin-top:16px">Wie anstrengend war es? (RPE)</h3><div class="rpe" style="margin-top:8px" role="group" aria-label="RPE 1 bis 10">'+Array.from({length:10},(_,i)=>'<button class="'+(HKS.rpe===i+1?'on':'')+'" data-hkr="'+(i+1)+'" aria-pressed="'+(HKS.rpe===i+1)+'">'+(i+1)+'</button>').join('')+'</div>'+
   (HKS.err?'<p class="note warn" id="hkErr" role="alert" style="margin-top:14px">Nicht gespeichert – der Speicher auf dem Gerät ist voll oder gesperrt. Der Vorschlag bleibt, versuch es noch einmal.</p>':'')+
   '<div class="grid2" style="margin-top:16px"><button class="btn line full" id="hkNo">Nicht eintragen</button><button class="btn full" id="hkOk">'+(HKS.err?'Erneut versuchen':'Eintragen')+'</button></div>')}
@@ -1777,7 +1798,7 @@ function kcalSuggest(){const now=new Date(),ks=S.profile.ksug;
  const slope=xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/sxx*7,win=[];
  for(let i=0;i<dayDiff(x0,now);i++)win.push(addDays(x0,i));
  const P=win.map(d=>kcalParts(d)),am=P.reduce((a,q)=>a+q.maint,0)/P.length,at=P.reduce((a,q)=>a+q.kcal,0)/P.length;
- const ate=win.map(d=>eatTot(ymd(d))).filter(t=>t.n>0&&t.k>=800),byEat=ate.length>=10;
+ const ate=win.map(d=>eatTot(ymd(d))).filter(t=>t.n>0&&t.k>=800&&!t.u.includes('k')),byEat=ate.length>=10;
  const intake=byEat?ate.reduce((a,t)=>a+t.k,0)/ate.length:at,real=intake-slope*7700/7,diff=real-am;
  if(Math.abs(diff)<150)return null;
  return {v:Math.max(-300,Math.min(300,Math.round(diff/50)*50)),slope,exp:(at-am)*7/7700,days:win.length,byEat,ate:ate.length}}
@@ -1797,12 +1818,15 @@ const hhmm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes
 const eatDate=()=>addDays(new Date(),EV);
 const eatLabel=()=>{const x=eatDate();return EV===0?'heute':EV===-1?'gestern':DAYS[dow(x)]+', '+x.getDate()+'. '+MON[x.getMonth()]};
 const eatDay=k=>S.eat[k]&&Array.isArray(S.eat[k].e)?S.eat[k]:{w:0,e:[]};
-const eatTot=k=>{const d=S.eat[k];if(d&&d.s&&!Array.isArray(d.e))return {k:+d.s.k||0,p:+d.s.p||0,c:+d.s.c||0,f:+d.s.f||0,w:+d.w||0,n:+d.s.n||0};const o=eatDay(k);return o.e.reduce((a,x)=>({k:a.k+(+x.k||0),p:a.p+(+x.p||0),c:a.c+(+x.c||0),f:a.f+(+x.f||0),w:a.w,n:a.n+1}),{k:0,p:0,c:0,f:0,w:+o.w||0,n:0})};
+/* u = values that are unknown in at least one entry (review 12.12., B-01): the sum only counts what is known and is shown with ≈ */
+const eatU=x=>typeof x.u==='string'&&/^[kpcf]{1,4}$/.test(x.u)?x.u:'';
+const eatTot=k=>{const d=S.eat[k];if(d&&d.s&&!Array.isArray(d.e))return {k:+d.s.k||0,p:+d.s.p||0,c:+d.s.c||0,f:+d.s.f||0,w:+d.w||0,n:+d.s.n||0,u:''};const o=eatDay(k);return o.e.reduce((a,x)=>({k:a.k+(+x.k||0),p:a.p+(+x.p||0),c:a.c+(+x.c||0),f:a.f+(+x.f||0),w:a.w,n:a.n+1,u:a.u+eatU(x)}),{k:0,p:0,c:0,f:0,w:+o.w||0,n:0,u:''})};
 const r1=v=>Math.round((+v||0)*10)/10;
-function eatAdd(k,x){const o=S.eat[k]=eatDay(k);S.eat[k]=o;o.e.push({t:k===ymd()?hhmm():'',n:String(x.n||'Eintrag').slice(0,80),k:Math.round(+x.k||0),p:r1(x.p),c:r1(x.c),f:r1(x.f),src:x.src||''});save()}
+function eatAdd(k,x){const o=S.eat[k]=eatDay(k);S.eat[k]=o;o.e.push(Object.assign({t:k===ymd()?hhmm():'',n:String(x.n||'Eintrag').slice(0,80),k:Math.round(+x.k||0),p:r1(x.p),c:r1(x.c),f:r1(x.f),src:x.src||''},eatU(x)?{u:eatU(x)}:{}));save()}
 /* calories are optional (Nutzer 08.12.: „nur Protein und Wasser, Kalorien optional“): off by default, switch in the settings */
 const KC=()=>!!S.profile.kcalOn;
-const eatMacro=x=>KC()?de(x.k)+' kcal · '+de(x.p)+' g P · '+de(x.c)+' g KH · '+de(x.f)+' g F':de(x.p)+' g Protein';
+/* unknown values say so instead of 0; kcal partly computed from the known macros carry ≈ (review 12.12., B-01) */
+const eatMacro=x=>{const u=eatU(x),v=(q,s,l)=>u.includes(q)?(q==='k'?'≈'+de(x.k)+s:l+' unbekannt'):de(x[q])+s;return KC()?v('k',' kcal')+' · '+v('p',' g P','Protein')+' · '+v('c',' g KH','KH')+' · '+v('f',' g F','Fett'):v('p',' g Protein','Protein')};
 function latestBW(){const k=Object.keys(S.bw).sort();return k.length?S.bw[k[k.length-1]]:(+S.profile.weight||75)}
 function flagFor(n){for(const [re,t] of FLAGS)if(re.test(n))return t;return''}
 /* readable name + unit for a memory key ('pullup' or 'sk:planche:2') */
@@ -1963,8 +1987,8 @@ function vHeute(){
   '<div class="hbot"><div class="htx"><span class="hl">'+(done?ic('check'):isT?'<i aria-hidden="true"></i>':'')+lbl+'</span><h2 id="todayH"><button class="hdet"'+(ss?' data-sess="'+main+'"':' data-day="'+hd+'"')+'>'+(ss?esc(ss.n):'Freier Tag')+'<span class="vh"> – '+(ss?'Details':'Tag ändern')+'</span></button></h2><p class="hm">'+meta+'</p></div>'+go+'</div></section>';
  /* protein and water: tile opens Ernährung, + opens Eintragen, water adds 0,25 l right away (Widerrufen) */
  const pc=(v,mx)=>Math.max(0,Math.min(100,mx?Math.round(v/mx*100):0));
- const tile=(cl,k,v,mx,unit,dec,lb,btn,ex)=>'<div class="tile'+cl+'"><button class="tl" data-go="ernaehrung/heute" aria-label="'+lb+' – Ernährung öffnen"><span class="tk">'+k+'</span><span class="tv"><b class="nm">'+de(v,dec)+'</b><small>/ '+de(mx,dec)+' '+unit+'</small></span><span class="tb" aria-hidden="true"><i style="width:'+pc(v,mx)+'%"></i></span>'+(ex||'')+'</button>'+btn+'</div>';
- h+='<div class="tiles full">'+tile('','Protein',et.p,t.p,'g',0,'Protein heute: '+de(et.p)+' von '+de(t.p)+' g'+(KC()?', '+de(et.k)+' von '+de(t.kcal)+' kcal':''),'<button class="tp" data-heat="self" aria-label="Essen eintragen"><span>'+ic('plus')+'</span></button>',KC()?'<span class="tx">'+de(et.k)+' / '+de(t.kcal)+' kcal</span>':'')+
+ const tile=(cl,k,v,mx,unit,dec,lb,btn,ex,ap)=>'<div class="tile'+cl+'"><button class="tl" data-go="ernaehrung/heute" aria-label="'+lb+' – Ernährung öffnen"><span class="tk">'+k+'</span><span class="tv"><b class="nm">'+(ap?'≈':'')+de(v,dec)+'</b><small>/ '+de(mx,dec)+' '+unit+'</small></span><span class="tb" aria-hidden="true"><i style="width:'+pc(v,mx)+'%"></i></span>'+(ex||'')+'</button>'+btn+'</div>';
+ h+='<div class="tiles full">'+tile('','Protein',et.p,t.p,'g',0,'Protein heute: '+(et.u.includes('p')?'etwa ':'')+de(et.p)+' von '+de(t.p)+' g'+(KC()?', '+(et.u.includes('k')?'etwa ':'')+de(et.k)+' von '+de(t.kcal)+' kcal':''),'<button class="tp" data-heat="self" aria-label="Essen eintragen"><span>'+ic('plus')+'</span></button>',KC()?'<span class="tx">'+(et.u.includes('k')?'≈':'')+de(et.k)+' / '+de(t.kcal)+' kcal</span>':'',et.u.includes('p'))+
   tile(' w','Wasser',et.w,t.water,'l',1,'Wasser heute: '+de(et.w,1)+' von '+de(t.water,1)+' l','<button class="tp pill" data-hw="0.25" aria-label="0,25 Liter Wasser eintragen"><span>'+ic('plus')+'0,25 l</span></button>')+'</div>';
  h+='<div class="hrows rhc full"><div class="r rh"><label class="k" for="rhrIn">Ruhepuls</label><span class="cap'+(RI.odd||high?' bad':'')+'">'+RI.cap+'</span><span class="row nw"><input type="number" inputmode="numeric" id="rhrIn" placeholder="bpm" value="'+(rhr||'')+'"><button class="btn sm" id="rhrSave">OK</button></span></div></div>';
  /* one info slot at the bottom (keeps Heute at one screen): raised resting pulse > backup reminder > Monday review > tip of the day */
@@ -2133,11 +2157,12 @@ function vFood(){
   /* the day as chips (today on the right, six days back), the values as tiles like protein and water on Heute */
   h+='<h2 class="vh">Gegessen '+eatLabel()+'</h2><div class="dchips sel" data-cs="ev" role="group" aria-label="Tag" style="margin-top:6px">'+[-6,-5,-4,-3,-2,-1,0].map(o=>{const x=addDays(d,o);
    return '<button class="dchip'+(o===0?' now':'')+(o===EV?' on':'')+'" data-evd="'+o+'" aria-pressed="'+(o===EV)+'"'+(o===0?' aria-current="date"':'')+' aria-label="'+(o===0?'Heute':o===-1?'Gestern':DAYSL[dow(x)]+', '+x.getDate()+'. '+MON[x.getMonth()])+'"><span class="d" aria-hidden="true">'+(o===0?'Heute':o===-1?'Gestern':DAYS[dow(x)]+' '+x.getDate()+'.')+'</span></button>'}).join('')+'</div>';
-  const tl=(cl,k,v,mx,unit,dec,ex,btn,warn)=>'<div class="tile'+cl+'"><div class="tl"><span class="tk">'+k+'</span><span class="tv"><b class="nm">'+de(v,dec)+'</b><small>/ '+de(mx,dec)+' '+unit+'</small></span><span class="tb'+(warn?' warn':'')+'" aria-hidden="true"><i style="width:'+pc(v,mx)+'%"></i></span>'+(ex?'<span class="tx">'+ex+'</span>':'')+'</div>'+(btn||'')+'</div>';
+  const tl=(cl,k,v,mx,unit,dec,ex,btn,warn,ap)=>'<div class="tile'+cl+'"><div class="tl"><span class="tk">'+k+'</span><span class="tv"><b class="nm">'+(ap?'≈':'')+de(v,dec)+'</b><small>/ '+de(mx,dec)+' '+unit+'</small></span><span class="tb'+(warn?' warn':'')+'" aria-hidden="true"><i style="width:'+pc(v,mx)+'%"></i></span>'+(ex?'<span class="tx">'+ex+'</span>':'')+'</div>'+(btn||'')+'</div>';
   const pl=et.p-T.p,wl=et.water-T.w;
-  const tP=tl('','Protein',T.p,et.p,'g',0,pl>0.5?'noch '+de(pl)+' g':'Ziel erreicht','<button class="tp" data-eat="self" aria-label="Essen eintragen"><span>'+ic('plus')+'</span></button>');
+  const tP=tl('','Protein',T.p,et.p,'g',0,pl>0.5?'noch '+de(pl)+' g':'Ziel erreicht','<button class="tp" data-eat="self" aria-label="Essen eintragen"><span>'+ic('plus')+'</span></button>','',T.u.includes('p'));
   const tW=tl(' w','Wasser',T.w,et.water,'l',1,wl>0.04?'noch '+de(wl,1)+' l':'Ziel erreicht','<button class="tp pill" data-ew="0.25" aria-label="0,25 Liter Wasser eintragen"><span>'+ic('plus')+'0,25 l</span></button><button class="tp tm" data-ew="-0.25" aria-label="0,25 Liter Wasser weniger"'+(T.w<=0?' disabled':'')+'><span>'+ic('minus')+'</span></button>');
-  h+='<div class="tiles" style="margin-top:10px">'+(KC()?tl(' wide','Kalorien',T.k,et.kcal,'kcal',0,left>=0?'noch '+de(left)+' bis zum Ziel':de(-left)+' über dem Ziel','',T.k>et.kcal*1.1)+tP+tW+tl('','Kohlenhydrate',T.c,et.c,'g',0)+tl('','Fett',T.f,et.f,'g',0,'','',T.f>et.f*1.1):tP+tW)+'</div>';
+  h+='<div class="tiles" style="margin-top:10px">'+(KC()?tl(' wide','Kalorien',T.k,et.kcal,'kcal',0,left>=0?'noch '+de(left)+' bis zum Ziel':de(-left)+' über dem Ziel','',T.k>et.kcal*1.1,T.u.includes('k'))+tP+tW+tl('','Kohlenhydrate',T.c,et.c,'g',0,'','','',T.u.includes('c'))+tl('','Fett',T.f,et.f,'g',0,'','',T.f>et.f*1.1,T.u.includes('f')):tP+tW)+'</div>';
+  if(KC()?T.u:T.u.includes('p'))h+='<p class="note">≈ geschätzt: Bei mindestens einem Eintrag fehlen Werte. Gezählt wird nur, was bekannt ist.</p>';
   if(KC()&&kp.miss.length)h+='<div class="miss"><p class="cap">Für ein genaues Kalorienziel fehlen '+kp.miss.join(' und ')+'.</p><button class="btn line sm" data-go="dna/einstellungen">Eintragen</button></div>';
   h+='<button class="btn full" data-eat="self" style="margin-top:10px">'+ic('plus')+'Essen eintragen</button>';
   h+=E.length?'<div class="list" style="margin-top:10px">'+E.map((x,i)=>'<div class="li"><span class="grow"><span class="t">'+esc(x.n)+'</span><br><span class="cap">'+(x.t?esc(x.t)+' · ':'')+eatMacro(x)+'</span></span><button class="ib" data-eatrm="'+i+'" aria-label="'+esc(x.n)+' löschen">'+ic('x')+'</button></div>').join('')+'</div>':'<p class="note">Noch nichts eingetragen – jeder Tag startet bei 0. Trag ein, was du isst und trinkst'+(HASM()?': selbst, aus der Lebensmittel-Liste oder aus deinem Menüplan':'')+'.</p>';
@@ -2203,7 +2228,7 @@ function shopList(){
 
 /* ================= VIEW: Fortschritt ================= */
 function vProgress(){
- const d=new Date(),sg=SEG.progress,load=l=>(l.dur||0)*(l.rpe||5),tmin=S.logs.reduce((s,x)=>s+(x.dur||0),0);
+ const d=new Date(),sg=SEG.progress,load=l=>(+l.dur||0)*(+l.rpe||5),tmin=S.logs.reduce((s,x)=>s+(x.dur||0),0);
  let h=lt('Fortschritt',S.logs.length+(S.logs.length===1?' Einheit':' Einheiten')+' · '+(tmin<60?tmin+' Min':de(tmin/60,1)+' h')+' gesamt')+segBar('progress');
  if(sg==='woche'){
   const weeks=[];for(let i=7;i>=0;i--){const m=addDays(monday(d),-7*i),a=ymd(m),b=ymd(addDays(m,7));weeks.push({l:m.getDate()+'.'+(m.getMonth()+1)+'.',v:S.logs.filter(x=>x.d>=a&&x.d<b).reduce((s,x)=>s+load(x),0)})}
@@ -2232,7 +2257,7 @@ function vProgress(){
   h+=trendList();
  }
  if(sg==='verlauf'){
-  h+='<div class="sh" style="margin-top:6px"><h2>Verlauf</h2>'+(S.logs.length?'<button class="btn line sm" id="csvExp">CSV exportieren</button>':'')+'</div>'+(S.logs.length?'<div class="list" id="logList">'+S.logs.slice().reverse().slice(0,LOGN).map(l=>{const s=SESS[l.s]||{k:/^kraft/.test(l.s)?'Gym (alt)':l.s,n:'',art:'pulse'};const dd=pymd(l.d);return '<div class="li">'+(SESS[l.s]?pt(l.s):'<span class="pt f-erh">'+art('pulse')+'</span>')+'<span class="grow"><span class="t">'+esc(s.k)+(s.n?' · '+esc(s.n):'')+'</span><br><span class="cap">'+DAYS[dow(dd)]+', '+dd.getDate()+'. '+MON[dd.getMonth()]+' · '+(l.dur||0)+' Min · RPE '+(l.rpe||'–')+(l.hk?' · aus Health':S.hk.w[l.id]?' · in Health':'')+(l.pain?' · Beschwerden '+esc(painTxt(l.pain)):'')+(l.note?' · '+esc(l.note):'')+'</span></span><button class="ib" data-dellog="'+esc(l.id)+'" aria-label="Eintrag löschen">'+ic('x')+'</button></div>'}).join('')+'</div>'+(S.logs.length>LOGN?'<p class="cap" style="margin:10px 0 0">Die letzten '+LOGN+' von '+S.logs.length+' Einheiten</p><button class="btn line full" data-logmore style="margin-top:8px">Ältere Einheiten anzeigen</button>':''):'<p class="muted">Noch keine Einheiten. Starte unter „Heute“ deine erste – nach dem Speichern steht sie hier.</p>');
+  h+='<div class="sh" style="margin-top:6px"><h2>Verlauf</h2>'+(S.logs.length?'<button class="btn line sm" id="csvExp">CSV exportieren</button>':'')+'</div>'+(S.logs.length?'<div class="list" id="logList">'+S.logs.slice().reverse().slice(0,LOGN).map(l=>{const s=SESS[l.s]||{k:/^kraft/.test(l.s)?'Gym (alt)':l.s,n:'',art:'pulse'};const dd=pymd(l.d);return '<div class="li">'+(SESS[l.s]?pt(l.s):'<span class="pt f-erh">'+art('pulse')+'</span>')+'<span class="grow"><span class="t">'+esc(s.k)+(s.n?' · '+esc(s.n):'')+'</span><br><span class="cap">'+DAYS[dow(dd)]+', '+dd.getDate()+'. '+MON[dd.getMonth()]+' · '+(+l.dur||0)+' Min · RPE '+(+l.rpe||'–')+(l.hk?' · aus Health':S.hk.w[l.id]?' · in Health':'')+(l.pain?' · Beschwerden '+esc(painTxt(l.pain)):'')+(l.note?' · '+esc(l.note):'')+'</span></span><button class="ib" data-dellog="'+esc(l.id)+'" aria-label="Eintrag löschen">'+ic('x')+'</button></div>'}).join('')+'</div>'+(S.logs.length>LOGN?'<p class="cap" style="margin:10px 0 0">Die letzten '+LOGN+' von '+S.logs.length+' Einheiten</p><button class="btn line full" data-logmore style="margin-top:8px">Ältere Einheiten anzeigen</button>':''):'<p class="muted">Noch keine Einheiten. Starte unter „Heute“ deine erste – nach dem Speichern steht sie hier.</p>');
  }
  return h;
 }
@@ -2387,8 +2412,8 @@ function rwMin(){const ks=S.logs.map(l=>l.d).concat(Object.keys(S.eat)).filter(B
 function weekStats(off){const m=addDays(monday(new Date()),7*off),a=ymd(m),b=ymd(addDays(m,7)),L=S.logs.filter(l=>l.d>=a&&l.d<b);
  const avg=o=>{const v=Object.keys(o).filter(k=>k>=a&&k<b).map(k=>+o[k]);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
  const kind=k=>L.filter(l=>(SESS[l.s]||{}).kind===k).length;
- return {m,a,b,L,n:L.length,min:L.reduce((s,l)=>s+(l.dur||0),0),load:L.reduce((s,l)=>s+(l.dur||0)*(l.rpe||5),0),rhr:avg(S.rhr),bw:avg(S.bw),
-  pr:(S.prlog||[]).filter(p=>p.d>=a&&p.d<b),lv:(S.lvlog||[]).filter(p=>p.d>=a&&p.d<b),eat:(()=>{const ks=Object.keys(S.eat||{}).filter(k=>k>=a&&k<b&&eatTot(k).n);return {n:ks.length,k:ks.length?ks.reduce((s,k)=>s+eatTot(k).k,0)/ks.length:0,p:ks.length?ks.reduce((s,k)=>s+eatTot(k).p,0)/ks.length:0}})(),cali:kind('cali'),gym:kind('gym'),thai:L.filter(l=>l.s==='muaythai'||l.s==='engine').length,fuss:L.filter(l=>l.s==='football').length}}
+ return {m,a,b,L,n:L.length,min:L.reduce((s,l)=>s+(+l.dur||0),0),load:L.reduce((s,l)=>s+(+l.dur||0)*(+l.rpe||5),0),rhr:avg(S.rhr),bw:avg(S.bw),
+  pr:(S.prlog||[]).filter(p=>p.d>=a&&p.d<b),lv:(S.lvlog||[]).filter(p=>p.d>=a&&p.d<b),eat:(()=>{const ks=Object.keys(S.eat||{}).filter(k=>k>=a&&k<b&&eatTot(k).n);return {n:ks.length,k:ks.length?ks.reduce((s,k)=>s+eatTot(k).k,0)/ks.length:0,p:ks.length?ks.reduce((s,k)=>s+eatTot(k).p,0)/ks.length:0,ek:ks.some(k=>eatTot(k).u.includes('k')),ep:ks.some(k=>eatTot(k).u.includes('p'))}})(),cali:kind('cali'),gym:kind('gym'),thai:L.filter(l=>l.s==='muaythai'||l.s==='engine').length,fuss:L.filter(l=>l.s==='football').length}}
 /* the week's mix: only sports with at least one session (Nutzer 09.12.: no "0 × …"), empty without sessions */
 const mixText=w=>{const o=[];if(w.cali)o.push(w.cali+' × Calisthenics');if(w.gym)o.push(w.gym+' × Krafttraining');if(w.thai)o.push(w.thai+' × '+SESS.muaythai.k);if(w.fuss)o.push(w.fuss+' × Fußball');return o};
 const prText=p=>{const [n,u]=keyName(p.k);return n+': '+de(p.v)+' '+u+(p.w?(EX[p.k]&&EX[p.k].w===2?' mit '+de(p.w,1)+' kg':' (+'+de(p.w,1)+' kg)'):'')};
@@ -2398,7 +2423,7 @@ function reviewData(){const w=weekStats(RW),p=weekStats(RW-1),mt=wkMatch(RW),pla
  const pct=p.load>0?Math.round((w.load-p.load)/p.load*100):null,notes=[];
  if(!w.n)notes.push(RW===0?'Noch keine Einheit eingetragen – die Woche läuft noch.':'Keine Einheit eingetragen. Konstanz schlägt Perfektion – einfach wieder einsteigen.');
  else if(plan&&mt.nd>=plan)notes.push('Plan komplett erfüllt – stark!');
- if(pct!=null&&pct>50&&w.n)notes.push('Belastung +'+pct+' % zur Vorwoche – '+(DT('rev')||'lieber gleichmäßiger steigern')+'.');
+ if(pct!=null&&pct>50&&w.n)notes.push('Belastung +'+pct+' % zur Vorwoche – '+esc(DT('rev')||'lieber gleichmäßiger steigern')+'.');
  if(w.rhr!=null&&p.rhr!=null&&w.rhr>p.rhr+4)notes.push('Ruhepuls im Schnitt '+de(w.rhr-p.rhr)+' Schläge höher als in der Vorwoche – Schlaf und Erholung prüfen.');
  return {w,p,plan,mt,range,pct,notes}}
 function reviewCard(){const {w,p,plan,mt,range,pct,notes}=reviewData();
@@ -2408,20 +2433,24 @@ function reviewCard(){const {w,p,plan,mt,range,pct,notes}=reviewData();
  let h='<div id="review"><h2 class="vh">Wochenrückblick '+range+'</h2><div class="dchips sel" data-cs="rw" role="group" aria-label="Woche" style="margin-top:6px">'+Array.from({length:1-rwMin()},(_,i)=>rwMin()+i).map(o=>'<button class="dchip'+(o===0?' now':'')+(o===RW?' on':'')+'" data-rwd="'+o+'" aria-pressed="'+(o===RW)+'"><span class="d">'+wl(o)+'</span></button>').join('')+'</div>';
  h+='<section class="hero tab" aria-labelledby="rwH">'+wallWord(mt.nd+'/'+plan,'rw')+'<span class="rail" aria-hidden="true"></span><span class="shade" aria-hidden="true"></span><div class="hbot"><div class="htx"><span class="hl">'+(RW===0?'<i aria-hidden="true"></i>Laufende Woche':RW===-1?'Letzte Woche':'Rückblick')+'</span><h2 id="rwH">'+rg(w.m)+'</h2><p class="hm"><b>'+mt.nd+' von '+plan+' geplanten Einheiten</b>'+(plan?' · egal an welchem Tag':'')+(mt.ex?' · '+mt.ex+' zusätzlich':'')+mixText(w).map(x=>' · '+x).join('')+'</p></div>'+'<button class="hgo alt" id="rvCopy"'+(w.n?'':' disabled aria-describedby="rvNo"')+'>'+ic('share')+'Teilen</button></div>'+(w.n?'':'<p class="hnt" id="rvNo">Teilen geht, sobald eine Einheit eingetragen ist.</p>')+'</section>';
  h+='<div class="ds" style="--c:2;margin-top:10px"><div><span class="l">Minuten'+dl(w.min,p.min,0)+'</span><span class="v nm">'+w.min+'</span></div><div><span class="l">Last'+(pct!=null?'<span class="dl">'+(pct>=0?'+':'−')+Math.abs(pct)+' %</span>':'')+'</span><span class="v nm">'+de(w.load)+'</span></div><div><span class="l">Ø Ruhepuls'+dl(w.rhr,p.rhr,0)+'</span><span class="v nm">'+(w.rhr!=null?de(w.rhr):'–')+'</span></div>'+
-  '<div><span class="l">'+(KC()?'Ø Kalorien':'Ø Protein')+'</span><span class="v nm">'+(w.eat.n?de(KC()?w.eat.k:w.eat.p)+'<small>'+(KC()?'kcal':'g')+'</small>':'–')+'</span></div></div>';
+  '<div><span class="l">'+(KC()?'Ø Kalorien':'Ø Protein')+'</span><span class="v nm">'+(w.eat.n?((KC()?w.eat.ek:w.eat.ep)?'≈':'')+de(KC()?w.eat.k:w.eat.p)+'<small>'+(KC()?'kcal':'g')+'</small>':'–')+'</span></div></div>';
  const li=[];
- if(w.eat.n)li.push('<b>Ernährung:</b> '+(KC()?'Ø '+de(w.eat.k)+' kcal · ':'')+'Ø '+de(w.eat.p)+' g Protein an '+w.eat.n+(w.eat.n===1?' eingetragenem Tag':' eingetragenen Tagen'));
+ if(w.eat.n)li.push('<b>Ernährung:</b> '+(KC()?'Ø '+(w.eat.ek?'≈':'')+de(w.eat.k)+' kcal · ':'')+'Ø '+(w.eat.ep?'≈':'')+de(w.eat.p)+' g Protein an '+w.eat.n+(w.eat.n===1?' eingetragenem Tag':' eingetragenen Tagen'));
  if(w.bw!=null)li.push('<b>Gewicht:</b> Ø '+de(w.bw,1)+' kg'+dl(w.bw,p.bw,1,' kg'));
  if(w.pr.length)li.push('<b>Neue Rekorde:</b> '+w.pr.map(x=>esc(prText(x))).join(' · '));
  if(w.lv.length)li.push('<b>Skill-Stufen:</b> '+w.lv.map(x=>esc(lvText(x))).join(' · '));
  const all=li.concat(notes.map(esc));
  if(all.length)h+='<div class="card" style="margin-top:10px"><h3>Notizen</h3><ul class="rvl">'+all.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
  return h+'</div>'}
-function reviewText(){const {w,plan,mt,range,pct,notes}=reviewData();
+async function rvShare(tx){if(NAT){try{await nat('share.text',{text:tx});return}catch(e){}}if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:tx});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(tx);toast('Rückblick kopiert')}catch(e){sheet(sheetHead('Wochenrückblick')+'<textarea rows="8" readonly>'+esc(tx)+'</textarea>')}}
+/* body values (resting pulse, weight, food) only when switched on in the share dialog (review 12.12., S-09) */
+function reviewText(body){const {w,plan,mt,range,pct,notes}=reviewData();
  return ['Wochenrückblick Hybrid · '+range,mt.nd+'/'+plan+' geplante Einheiten'+(mt.ex?' (+'+mt.ex+' zusätzlich)':'')+' · '+w.min+' Min · Last '+de(w.load)+(pct!=null?' ('+(pct>=0?'+':'−')+Math.abs(pct)+' %)':''),
-  mixText(w).join(', '),w.rhr!=null?'Ø Ruhepuls '+de(w.rhr)+' bpm':'',w.eat.n?'Ernährung: '+(KC()?'Ø '+de(w.eat.k)+' kcal, ':'')+'Ø '+de(w.eat.p)+' g Protein ('+w.eat.n+' Tage eingetragen)':'',w.bw!=null?'Ø Gewicht '+de(w.bw,1)+' kg':'',
+  mixText(w).join(', '),!body?'':w.rhr!=null?'Ø Ruhepuls '+de(w.rhr)+' bpm':'',body&&w.eat.n?'Ernährung: '+(KC()?'Ø '+(w.eat.ek?'≈':'')+de(w.eat.k)+' kcal, ':'')+'Ø '+(w.eat.ep?'≈':'')+de(w.eat.p)+' g Protein ('+w.eat.n+' Tage eingetragen)':'',body&&w.bw!=null?'Ø Gewicht '+de(w.bw,1)+' kg':'',
   w.pr.length?'Neue Rekorde: '+w.pr.map(prText).join(', '):'',w.lv.length?'Skill-Stufen: '+w.lv.map(lvText).join(', '):''].concat(notes).filter(Boolean).join('\n')}
-function csvText(){const q=v=>{v=v==null?'':String(v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},n=v=>v==null||v===''?'':String(v).replace('.',',');
+/* review 12.12., S-09: a text cell starting with = + - @ (or tab/CR) gets a leading ' so spreadsheet apps keep it as text */
+function csvText(){const q=v=>{const tx=typeof v==='string';v=v==null?'':String(v);if(tx&&/^[=+\-@\t\r]/.test(v)&&!/^-?\d+([.,]\d+)?$/.test(v))v="'"+v;return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},n=v=>v==null||v===''?'':String(v).replace('.',',');
  const KIND={cali:'Calisthenics',gym:'Krafttraining',club:'Verein',engine:'Kampfsport Solo',rest:'Regeneration'},RATE={easy:'leicht',ok:'passt',hard:'hart'};
  const rows=[['Datum','Tag','Einheit','Art','Dauer (Min)','RPE','Notiz','Beschwerden','Übung','Satz','Wert','Einheit Wert','Gewicht (kg)','Bewertung']];
  S.logs.slice().sort((a,b)=>a.d.localeCompare(b.d)).forEach(l=>{const s=SESS[l.s]||{k:l.s,n:''},base=[l.d,DAYS[dow(pymd(l.d))],s.k+(s.n?' · '+s.n:''),(s.kind==='club'?s.k:KIND[s.kind])||'',l.dur||'',l.rpe||'',l.note||'',l.pain?painTxt(l.pain):''];
@@ -2446,32 +2475,75 @@ async function saveFile(name,txt){
   try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[f]});return 'ok'}}catch(e){if(e&&e.name==='AbortError')return 'cancel'}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return 'ok'}catch(e){}}
  sheet(sheetHead(name)+'<p class="muted">Speichern ging hier nicht. Text markieren, kopieren und als Datei '+esc(name)+' sichern:</p><textarea rows="8" readonly>'+esc(txt)+'</textarea>');return 'fail'}
-/* one hidden file input per pick; the read text goes to fn */
+/* file messages (acceptance 12.12.): too big, cut off (starts like one of ours but does not parse) and foreign are told apart */
+const FMAX=2e7,FBIG='Die Datei ist zu groß (höchstens 20 MB) – auf diesem Gerät bleibt alles, wie es ist',
+ BKBAD='Die Sicherung ist beschädigt oder unvollständig – auf diesem Gerät bleibt alles, wie es ist',
+ PKBAD='Das DNA-Paket ist beschädigt oder unvollständig – auf diesem Gerät bleibt alles, wie es ist',
+ cutKind=t=>{const h=t.slice(0,4000);return /"kind"\s*:\s*"dna-paket"/.test(h)?'dna-paket':/"kind"\s*:\s*"sicherung"|"app"\s*:\s*"Hybrid DNA"|"logs"\s*:\s*\[/.test(h)?'sicherung':''};
+/* one hidden file input per pick; a file over FMAX is not read; the read text goes to fn */
 function pickFile(fn){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.hidden=true;i.id='filePick';
- i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(!f)return;const r=new FileReader();r.onload=()=>fn(String(r.result||''),f.name);r.onerror=()=>toast('Datei ließ sich nicht lesen');r.readAsText(f)};
+ i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(!f)return;if(f.size>FMAX){toast(FBIG);return}const r=new FileReader();r.onload=()=>fn(String(r.result||''),f.name);r.onerror=()=>toast('Datei ließ sich nicht lesen');r.readAsText(f)};
  document.body.appendChild(i);i.click()}
 const pkgLabel=()=>!PK?'keins':PKIN?'eingebaut':(PK.label||'geladen');
 function pkgStore(p){try{localStorage.setItem(PKK,JSON.stringify(p));if(NAT)nat('pkg.save',{json:JSON.stringify(p)}).catch(()=>{});return true}catch(e){toast('Kein Platz für das Paket auf diesem Gerät');return false}}
-function pkgLoad(txt){let p=null;try{p=JSON.parse(txt)}catch(e){}
+function pkgLoad(txt){txt=String(txt);if(txt.length>FMAX){toast(FBIG);return}let p=null;try{p=JSON.parse(txt,JSAFE)}catch(e){const c=cutKind(txt);if(c==='sicherung'){bkLoad(txt);return}if(c){toast(PKBAD);return}}
  if(p&&p.kind==='sicherung'){bkLoad(txt);return}
- if(!pkgOk(p)){toast('Das ist kein DNA-Paket');return}
+ p=pkgClean(p);if(!p){toast('Das ist kein DNA-Paket');return}
  if(PKIN){toast('In dieser Fassung ist das Paket schon eingebaut');return}
  if(!pkgStore(p))return;
- if(!S.profile.name&&p.name){S.profile.name=String(p.name);save()}
+ if(!S.profile.name&&p.name){S.profile.name=p.name.slice(0,40);save()}
  toast('DNA-Paket geladen');setTimeout(()=>location.reload(),600)}
 /* backup reminder: the web app on the iPhone has no second copy (claude.ai keeps one in the cloud) */
 const bkDays=()=>S.bk?dayDiff(pymd(S.bk),new Date()):null;
 const bkAgo=()=>{const d=bkDays();return d==null?'noch keine':d<=0?'heute':d===1?'gestern':'vor '+d+' Tagen'};
 const bkDue=()=>!window.claude&&S.onb&&(S.bk?bkDays()>=14:S.logs.length>=3);
 const bkText=()=>S.bk?'Letzte Sicherung vor '+bkDays()+' Tagen – tippe hier und speichere eine neue.':'Noch keine Sicherung – tippe hier und speichere deinen Verlauf als Datei.';
-async function bkSave(){const o={app:'Hybrid DNA',kind:'sicherung',v:1,made:new Date().toISOString(),state:S};if(PK)o.pkg=PK;
+async function bkSave(){const o={app:'Hybrid DNA',kind:'sicherung',v:1,made:new Date().toISOString(),state:S};if(PK&&S.bkPkg)o.pkg=PK;
  const r=await saveFile('hybrid-sicherung-'+ymd()+'.json',JSON.stringify(o));
  if(r==='ok'){S.bk=ymd();save();toast('Sicherung gespeichert');render()}}
-function bkLoad(txt){let j=null;try{j=JSON.parse(txt)}catch(e){}
+/* a backup from a file (review 12.12., S-01) is checked before the preview: the state is rebuilt from the known fields with real types
+   (numbers stay numbers, dates look like dates, ids are plain words, text is text), unknown nested parts go. A wrong container (e.g. no
+   list where the history belongs) rejects the whole file; single broken entries are skipped and counted. Nothing changes until „Laden“. */
+const DRE=/^\d{4}-\d\d-\d\d$/,KRE=/^[\w.-]{1,40}$/;
+const nIn=(v,lo,hi)=>{const n=typeof v==='string'&&/^-?\d+(\.\d+)?$/.test(v.trim())?+v:v;return typeof n==='number'&&isFinite(n)&&n>=lo&&n<=hi?n:undefined};
+const sIn=(v,max,re)=>typeof v==='string'&&(!re||re.test(v))?v.slice(0,max):undefined;
+const prim=v=>typeof v==='number'?(isFinite(v)?v:undefined):typeof v==='boolean'||v===null?v:typeof v==='string'?v.slice(0,500):undefined;
+function stClean(raw){if(!isO(raw)||nIn(raw.v,1,99)===undefined)return null;let skip=0;
+ const N=(lo,hi)=>v=>nIn(v,lo,hi),NN=(lo,hi)=>v=>v===null?null:nIn(v,lo,hi),B=v=>typeof v==='boolean'?v:v===0||v===1?!!v:undefined,D=v=>sIn(v,10,DRE),
+  K=v=>sIn(v,40,KRE),T=m=>v=>sIn(v,m),ID=v=>sIn(v,80,/^[\w.:-]{1,80}$/);
+ const pick=(o,spec)=>{if(!isO(o))return undefined;const r={};for(const k of Object.keys(o)){if(BADK.has(k))continue;const f=spec[k]||spec['*'];const v=f?f(o[k]):undefined;if(v!==undefined)r[k]=v}return r};
+ const map=(o,kre,vf)=>{if(!isO(o))return undefined;const r={};for(const k of Object.keys(o)){if(BADK.has(k)||!kre.test(k))continue;const v=vf(o[k]);if(v!==undefined)r[k]=v}return r};
+ const list=(a,vf,max,count)=>{if(!Array.isArray(a))return undefined;const r=[];for(const x of a.slice(-max)){const v=vf(x);if(v===undefined){if(count)skip++}else r.push(v)}return r};
+ const nums=(lo,hi,nul)=>a=>{if(!Array.isArray(a)||a.length>500)return undefined;const r=a.map(x=>x===null&&nul?null:nIn(x,lo,hi));return r.includes(undefined)?undefined:r};
+ const week=v=>Array.isArray(v)&&v.length===7?v.map(d=>list(d,K,6)||[]):undefined;
+ const req=(f,keys)=>v=>{const o=f(v);return o&&keys.every(k=>o[k]!=null)?o:undefined};
+ const LOG={id:ID,d:D,s:K,dur:N(0,600),rpe:N(0,10),note:T(500),t0:N(0,1e14),t1:N(0,1e14),hk:T(80),x:v=>map(v,KRE,nums(0,3600)),
+  xw:v=>map(v,KRE,a=>Array.isArray(a)?nums(0,500,1)(a):nIn(a,0,500)),xr:v=>map(v,KRE,T(10)),xn:v=>map(v,KRE,N(0,99)),
+  pain:v=>isO(v)&&nIn(v.l,0,9)!==undefined?{l:+v.l,r:list(v.r,T(30),20)||[]}:undefined,'*':prim};
+ const MEM={last:nums(0,3600),ws:nums(0,500,1),rate:T(10),d:D,best:N(0,1e5),w:N(0,500),n:N(0,99),dl:N(0,1),e:N(0,5000),bw:N(0,500),br:N(0,3600),'*':prim};
+ const FOOD={k:NN(0,1e5),p:NN(0,1e4),c:NN(0,1e4),f:NN(0,1e4),'*':prim};
+ const EAT={e:v=>list(v,req(x=>pick(x,Object.assign({t:T(5),n:T(80),src:T(10)},FOOD)),['n']),500,1),w:N(0,1e5),s:v=>pick(v,{k:N(0,1e6),p:N(0,1e5),c:N(0,1e5),f:N(0,1e5),n:N(0,1e4)}),'*':prim};
+ const SPEC={v:N(1,99),ts:N(0,1e14),mig:N(0,99),onb:B,mute:B,spAsk:B,bkPkg:B,theme:v=>sIn(v,10,/^[a-z]+$/),bk:D,rwSeen:D,uid:T(80),fxSeen:N(0,1e14),
+  profile:v=>pick(v,{name:T(40),weight:N(20,400),height:v=>v===''?'':nIn(v,50,260),born:v=>v===''?'':nIn(v,1900,2100),kadj:N(-5000,5000),
+   ksug:v=>v===null?null:pick(v,{d:D,v:N(-5000,5000)}),wake:v=>sIn(v,5,/^\d\d:\d\d$/),start:D,kcalOn:B,'*':prim}),
+  sp:v=>pick(v,{cali:N(0,7),gym:N(0,7),kampf:B,fuss:B,art:T(20),'*':prim}),thai:v=>list(v,N(0,6),7),fuss:v=>list(v,N(0,6),7),
+  week:v=>v===null?null:week(v),wk:v=>map(v,DRE,week),levels:v=>map(v,KRE,N(0,40)),fok:v=>map(v,KRE,a=>list(a,K,2)),fokus:v=>list(v,K,4),
+  mem:v=>map(v,KRE,m=>pick(m,MEM)),logs:v=>list(v,req(x=>pick(x,LOG),['d','s']),5000,1),rhr:v=>map(v,DRE,N(20,250)),bw:v=>map(v,DRE,N(20,400)),
+  food:v=>map(v,DRE,o=>pick(o,{'*':prim})),eat:v=>map(v,DRE,o=>pick(o,EAT)),fr:v=>list(v,req(x=>pick(x,Object.assign({n:T(80),s:T(10),g:N(0,1e5),b:T(30)},FOOD)),['n']),30,1),
+  prlog:v=>list(v,req(x=>pick(x,{d:D,k:K,v:N(0,1e5),l:T(80),w:N(0,500),'*':prim}),['d','k']),300,1),lvlog:v=>list(v,req(x=>pick(x,{d:D,id:K,l:N(0,40),'*':prim}),['d','id']),200,1),
+  hk:v=>pick(v,{on:B,wr:B,last:N(0,1e14),q:a=>list(a,ID,500),w:o=>map(o,/^[\w.:-]{1,80}$/,x=>pick(x,{u:T(80),t0:N(0,1e14),t1:N(0,1e14),del:B,'*':prim})),
+   seen:o=>map(o,/^[\w.:-]{1,80}$/,prim),sug:a=>list(a,req(x=>pick(x,{u:T(80),d:D,s:K,a:N(0,9999),t0:N(0,1e14),t1:N(0,1e14),src:T(40)}),['u','d','s']),50),
+   hr:o=>map(o,DRE,prim),hb:o=>map(o,DRE,prim)})};
+ /* a known part in the wrong container makes the file unusable as a whole */
+ for(const k of ['logs','prlog','lvlog','fr','thai','fuss'])if(raw[k]!=null&&!Array.isArray(raw[k]))return null;
+ for(const k of ['profile','sp','wk','mem','rhr','bw','eat','levels','hk'])if(raw[k]!=null&&!isO(raw[k]))return null;
+ const st={};for(const k of Object.keys(SPEC)){if(raw[k]===undefined)continue;const v=SPEC[k](raw[k]);if(v!==undefined)st[k]=v}
+ if(!st.logs)st.logs=[];return {st,skip}}
+function bkLoad(txt){txt=String(txt);if(txt.length>FMAX){toast(FBIG);return}let j=null;try{j=JSON.parse(txt,JSAFE)}catch(e){const c=cutKind(txt);if(c){toast(c==='dna-paket'?PKBAD:BKBAD);return}}
  if(pkgOk(j)){pkgLoad(txt);return}
- const st=j&&j.kind==='sicherung'?j.state:j;
- if(!st||typeof st!=='object'||!st.v){toast('Das ist keine Sicherung von Hybrid');return}
- const pk=j.kind==='sicherung'&&pkgOk(j.pkg)&&!PKIN?j.pkg:null,when=j.made?new Date(j.made):null,n=(st.logs||[]).length;
+ const raw=j&&j.kind==='sicherung'?j.state:j,cl=stClean(raw);
+ if(!cl){toast(isO(raw)&&raw.v?BKBAD:'Das ist keine Sicherung von Hybrid');return}
+ const st=cl.st,pk=j.kind==='sicherung'&&!PKIN?pkgClean(j.pkg):null,when=typeof j.made==='string'?new Date(j.made):null,n=st.logs.length;
  const onb=!$('#dlg').hidden&&$('#dlg').classList.contains('onb');
  const apply=()=>{S=merge(defaults(),st);migrate();if(!S.bk)S.bk=ymd();save();
   if(pk&&pkgStore(pk)){toast('Wiederhergestellt');setTimeout(()=>location.reload(),600);return}
@@ -2479,7 +2551,7 @@ function bkLoad(txt){let j=null;try{j=JSON.parse(txt)}catch(e){}
   render();toast('Wiederhergestellt');if(!S.onb)openOnb()};
  /* first open on a new device: nothing to lose yet, and the setup screen is the only way in */
  if(onb&&!S.onb){apply();return}
- dialog('<h2>Sicherung laden?</h2><p class="muted">'+(when&&!isNaN(when)?'Stand '+when.getDate()+'. '+MON[when.getMonth()]+' '+when.getFullYear()+', ':'')+n+(n===1?' Einheit':' Einheiten')+(pk?', mit DNA-Paket':'')+'. Ersetzt Plan, Verlauf und Einstellungen auf diesem Gerät.</p>',apply,'Laden')}
+ dialog('<h2>Sicherung laden?</h2><p class="muted">'+(when&&!isNaN(when)?'Stand '+when.getDate()+'. '+MON[when.getMonth()]+' '+when.getFullYear()+', ':'')+n+(n===1?' Einheit':' Einheiten')+(pk?', mit DNA-Paket':'')+'.'+(cl.skip?' '+cl.skip+(cl.skip===1?' beschädigter Eintrag wird':' beschädigte Einträge werden')+' übersprungen.':'')+' Ersetzt Plan, Verlauf und Einstellungen auf diesem Gerät.</p>',apply,'Laden')}
 
 /* settings save on their own like iOS Settings (review S3): every valid input is stored at once (input),
    on commit (change: Enter, leaving the field, picking an option) an invalid value goes back to the stored one with a hint
@@ -2545,8 +2617,8 @@ function vDna(){
    (PKIN?'<button class="li lnk" id="sPkgX">DNA-Paket exportieren</button>':'<button class="li lnk" data-pkload>'+(PK?'Anderes Paket laden':'DNA-Paket laden')+'</button>'+(PK?'<button class="li lnk dst" id="sPkgRm">DNA-Paket entfernen</button>':''))+'</div>'+
    '<p class="note" style="margin:6px 16px 0">'+(PKIN?'In dieser Fassung eingebaut. Für deine eigene Web-App auf dem iPhone: exportieren und dort einmal laden.':PK?'Liegt nur auf diesem Gerät und wird nirgends hochgeladen.':'Eine Datei mit deinen Ergebnissen aus dem Gentest, deinem Menüplan und den Rezepten. Sie bleibt auf diesem Gerät. Ohne Paket plant die App mit allgemeinen Empfehlungen.')+'</p>';
   h+=hkSet();
-  h+='<h2 class="gl sec">Daten</h2><div class="list"><div class="li"><span class="grow">Speicherort</span><span class="muted" id="sync">'+esc(SYNC)+'</span></div><div class="li"><span class="grow">Letzte Sicherung</span><span class="muted" id="sBk">'+esc(bkAgo())+'</span></div><button class="li lnk" id="bkSave">Sicherung speichern</button><button class="li lnk" id="bkLoad">Sicherung laden</button><button class="li lnk" id="csvExp2">Training als CSV exportieren</button></div>'+
-   '<p class="note" style="margin:6px 16px 0">Deine Daten liegen '+(dbRef?'in deinem privaten Cloud-Speicher dieser App und ':'')+'auf diesem Gerät. Die Sicherung ist eine Datei mit Plan, Verlauf, Einstellungen'+(PK?' und DNA-Paket':'')+(NAT?'. Die App legt zusätzlich nach jeder Änderung eine Kopie in die Dateien-App (Auf meinem iPhone → Hybrid). Die liegt aber auf demselben iPhone: Speichere die Sicherung ab und zu in iCloud oder auf einem anderen Gerät':window.claude?'':'. Speichere sie ab und zu in „Dateien“ oder iCloud: Die Web-App hat sonst keine zweite Kopie')+'.</p>'+
+  h+='<h2 class="gl sec">Daten</h2><div class="list"><div class="li"><span class="grow">Speicherort</span><span class="muted" id="sync">'+esc(SYNC)+'</span></div><div class="li"><span class="grow">Letzte Sicherung</span><span class="muted" id="sBk">'+esc(bkAgo())+'</span></div>'+(PK?'<div class="li"><button class="sw" id="sBkPkg" role="switch" aria-checked="'+!!S.bkPkg+'"><span>DNA-Paket in die Sicherung</span><i aria-hidden="true"></i></button></div>':'')+'<button class="li lnk" id="bkSave">Sicherung speichern</button><button class="li lnk" id="bkLoad">Sicherung laden</button><button class="li lnk" id="csvExp2">Training als CSV exportieren</button></div>'+
+   '<p class="note" style="margin:6px 16px 0">Deine Daten liegen '+(dbRef?'in deinem privaten Cloud-Speicher dieser App und ':'')+'auf diesem Gerät. Die Sicherung ist eine Datei mit Plan, Verlauf, Einstellungen, Körperwerten und Ernährung'+(PK?(S.bkPkg?' und dem DNA-Paket':' – das DNA-Paket nur mit dem Schalter, du hast es ja als eigene Datei'):'')+(NAT?'. Die App legt zusätzlich nach jeder Änderung eine Kopie in die Dateien-App (Auf meinem iPhone → Hybrid). Die liegt aber auf demselben iPhone: Speichere die Sicherung ab und zu in iCloud oder auf einem anderen Gerät':window.claude?'':'. Speichere sie ab und zu in „Dateien“ oder iCloud: Die Web-App hat sonst keine zweite Kopie')+'.</p>'+
    '<div class="list" style="margin-top:24px"><button class="li lnk dst" id="rst">Alles zurücksetzen</button></div>';
  }
  return h;
@@ -2580,7 +2652,7 @@ function foodFind(q){const w=nrm(q),z=w.replace(/ /g,'');if(z.length<2)return nu
   let r=x.mz===z?0:7;for(const a of T[0]){const i=x.mw.indexOf(a);r=Math.min(r,i===0?1:i>0?2:x.mz.startsWith(a)?3:x.mw.some(v=>v.startsWith(a))?4:x.mz.includes(a)?5:6)}R.push([r,x])}
  return R.sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length||COLL.compare(a[1].n,b[1].n)).map(r=>r[1])}
 const isBc=q=>/^\d{8,14}$/.test(String(q).replace(/\s/g,''));
-const foodVals=(x,gr)=>{const m=(+gr||0)/100,p=+x.p||0,c=+x.c||0,f=+x.f||0,k=x.k!=null&&+x.k>0?+x.k:p*4+c*4+f*9;return {k:k*m,p:p*m,c:c*m,f:f*m}};
+const foodVals=(x,gr)=>{const m=(+gr||0)/100,p=+x.p||0,c=+x.c||0,f=+x.f||0,kn=x.k!=null&&+x.k>0,k=kn?+x.k:p*4+c*4+f*9,mu=['p','c','f'].filter(q=>x[q]==null).join(''),u=(kn||!mu?'':'k')+mu;return Object.assign({k:k*m,p:p*m,c:c*m,f:f*m},u?{u}:{})};
 const per100=x=>'je 100 '+fu(x)+': '+(KC()?(x.k!=null?de(x.k)+' kcal':'kcal fehlen')+' · ':'')+(x.p!=null?de(x.p,1)+' g Protein':'Protein fehlt');
 const foodLi=(x,i)=>'<button class="li" data-esel="'+i+'"><span class="grow"><span class="t">'+esc(x.n)+'</span><br><span class="cap">'+(x.g?de(x.g)+' '+fu(x)+' · '+eatMacro(foodVals(x,x.g)):per100(x))+(x.s==='off'?' · Packung':'')+'</span></span>'+ic('plus','chev')+'</button>';
 const foodSrc=()=>{const a=[];if(hasBls())a.push('<a href="https://blsdb.de" target="_blank" rel="noopener">'+BLSN+'</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, gekürzt auf kcal, Protein, Kohlenhydrate und Fett');
@@ -2594,7 +2666,7 @@ function offWarn(f){if(f.k==null&&f.p==null&&f.c==null&&f.f==null)return '';
  if(f.p==null)return 'Protein fehlt – bitte von der Packung eintragen.';
  /* missing values are said, not silently 0 (second review 11.12.); kcal alone can come from the macros */
  if(KC()){const ms=[f.c==null?'Kohlenhydrate':'',f.f==null?'Fett':''].filter(Boolean);
-  if(ms.length)return 'Bei Open Food Facts fehlen '+(f.k==null?'Kalorien, ':'')+ms.join(' und ')+' – bitte von der Packung eintragen, sonst zählen sie als 0.';
+  if(ms.length)return 'Bei Open Food Facts fehlen '+(f.k==null?'Kalorien, ':'')+ms.join(' und ')+' – bitte von der Packung eintragen. Sonst gelten sie als unbekannt, und der Eintrag zählt nur mit den bekannten Werten (mit ≈ markiert).';
   if(f.k==null)return 'Kalorien fehlen bei Open Food Facts – die App rechnet sie aus Protein, Kohlenhydraten und Fett.'}
  if(f.k!=null&&+f.k>0&&f.c!=null&&f.f!=null){const e=4*f.p+4*f.c+9*f.f;if(Math.abs(f.k-e)>Math.max(50,f.k*.25))return KC()?'Die Werte passen nicht zusammen: '+de(f.k)+' kcal, aus Protein, Kohlenhydraten und Fett ergeben sich '+de(e)+' kcal. Bitte mit der Packung vergleichen.':'Die Angaben bei Open Food Facts passen nicht zusammen – vergleiche das Protein mit der Packung.'}
  return ''}
@@ -2636,7 +2708,7 @@ async function offLook(code){code=String(code||'').replace(/\D/g,'');if(code.len
  if(!ES.bc||ES.bc.code!==code||ES.tab!=='food'||$('#sheet').hidden)return;
  if(f){ES.bc=null;ES.sel=f;ES.g=f.g0}else ES.bc={code,st};eatSheet()}
 async function offScan(){try{const r=await nat('scan.barcode');if(r&&r.code)offLook(r.code)}catch(e){ES.sel=null;ES.bc={code:'',st:'cam',msg:String(e&&e.message||e).slice(0,80)};eatSheet()}}
-const eoFld=(id,lab,v)=>'<label class="f">'+lab+'<input type="number" inputmode="decimal" min="0" step="0.1" id="'+id+'" value="'+(v==null?'':esc(String(v)))+'"></label>';
+const eoFld=(id,lab,v)=>'<label class="f">'+lab+'<input type="number" inputmode="decimal" min="0" step="0.1" id="'+id+'" value="'+(v==null?'':esc(String(v)))+'"'+(v==null?' placeholder="unbekannt"':'')+'></label>';
 /* chosen food: amount in g; a package (s 'off') can be corrected – name and values per 100 g */
 function foodPick(f){const ed=f.s==='off',none=ed&&f.k==null&&f.p==null&&f.c==null&&f.f==null,w=ed?offWarn(f):'';let h='';
  if(ed)h+='<div class="card"><label class="f">Name<input type="text" id="eoN" maxlength="60" placeholder="z. B. Skyr Natur" value="'+esc(f.n)+'"></label><p class="cap" style="margin:12px 0 6px">Je 100 '+fu(f)+' · Barcode '+esc(f.b||'')+'</p>'+
@@ -2685,7 +2757,7 @@ function daySheet(off,d,scope){
  DS={off,d,scope:scope||(same?DS.scope:'w')};
  const a=weekAt(off)[d]||[],k=ymd(dayDate(off,d)),full=a.filter(x=>x!=='recovery').length>=2;
  let h=sheetHead(dLabel(off,d))+scopeSeg(DS.scope,'dscope','Jeden '+DAYSL[d]);
- h+=DS.scope==='s'?'<p class="note" style="margin:-4px 0 12px">Gilt für diese und alle kommenden Wochen – außer für Wochen, die du einzeln geplant hast.</p>':'';
+ h+=DS.scope==='s'?'<p class="note" style="margin:-4px 0 12px">Gilt für diese Woche und alle kommenden – außer für andere Wochen, die du einzeln geplant hast.</p>':'';
  h+='<h3 class="ehd">Geplant</h3>';
  h+=a.length?'<div class="list">'+a.map(x=>{const dn=doneOn(k,x);return '<div class="li ed"><button class="ptb" data-sess="'+x+'" aria-label="Details zu '+esc(SESS[x].k)+'">'+pt(x)+'</button><span class="grow"><span class="t">'+esc(SESS[x].k)+'</span><br><span class="cap">'+esc(SESS[x].n)+' · '+sDur(x)+' Min'+(dn?' · erledigt':'')+'</span><label class="vh" for="mv-'+x+'">'+esc(SESS[x].k)+' verschieben</label><select class="mv" id="mv-'+x+'" data-mv="'+x+'"><option value="">Verschieben nach …</option>'+DAYS.map((n,i)=>i===d?'':'<option value="'+i+'">'+DAYSL[i]+'</option>').join('')+'</select></span><button class="ib" data-rm="'+x+'" aria-label="'+esc(SESS[x].k)+' entfernen">'+ic('x')+'</button></div>'}).join('')+'</div>':'<p class="muted">Noch frei – füge unten eine Einheit hinzu.</p>';
  if(calFirst(a))h+='<p class="note">'+esc(calFirstTxt(a))+'.</p>';
@@ -2694,7 +2766,10 @@ function daySheet(off,d,scope){
  h+='<div class="list">'+rest.filter(spOn).map(addRow).join('')+'</div>'+(rest.some(x=>!spOn(x))?'<details class="more"><summary>Weitere Sportarten</summary><div class="list">'+rest.filter(x=>!spOn(x)).map(addRow).join('')+'</div></details>':'');
  if(same){$('#sheetPan').innerHTML=h;$('#sheetPan').scrollTop=top;segFit()}else sheet(h);
 }
-function dayEdit(fn){const w0=weekAt(DS.off);const msg=fn(w0.map(x=>x.slice()));if(msg&&/^Höchstens|hat die|ist schon/.test(msg)){toast(msg);return}
+/* review 12.12., W-01: every week the change goes to is checked on a copy first – all or nothing (before, „Jeden Montag“ could stop
+   at a full standard Monday and still change the single week) */
+function dayEdit(fn){const k=wkKey(DS.off),bad=m=>m&&/^Höchstens|hat die|ist schon/.test(m),tg=DS.scope==='s'?[S.week].concat(S.wk[k]?[S.wk[k]]:[]):[weekAt(DS.off)];
+ for(const w of tg){const msg=fn(w.map(x=>x.slice()));if(bad(msg)){toast(msg+(tg.length>1&&w===S.week?' – in deiner Standardwoche':''));return}}
  let note='';editWeek(DS.off,DS.scope,w=>{note=fn(w)||note});if(note)toast(note);daySheet(DS.off,DS.d);render()}
 const thaiDays=w=>[0,1,2,3,4,5,6].filter(d=>(w[d]||[]).includes('muaythai')),fussDays=w=>[0,1,2,3,4,5,6].filter(d=>(w[d]||[]).includes('football'));
 /* replanning the running week starts today – or tomorrow once something is logged today: that stays on today together with
@@ -2778,7 +2853,7 @@ function runSave(){clearTimeout(RST);if(!P)return;try{const {lb,...q}=P;localSto
 /* typing (duration, note, club entry) goes into the draft shortly after, and at once when the app goes to the background (second review 11.12.) */
 let RST=null;function runSoon(){clearTimeout(RST);RST=setTimeout(runSave,300)}
 addEventListener('pagehide',()=>{if(P)runSave()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&P)runSave()});
-function runLoad(){try{const r=JSON.parse(localStorage.getItem(RUNK)||'null');return r&&r.v===1&&r.P&&SESS[r.P.sid]&&!SESS[r.P.sid].old&&Array.isArray(r.P.steps)&&r.P.steps.length&&r.P.i<r.P.steps.length?r:null}catch(e){return null}}
+function runLoad(){try{const r=JSON.parse(localStorage.getItem(RUNK)||'null',JSAFE);return r&&r.v===1&&r.P&&SESS[r.P.sid]&&!SESS[r.P.sid].old&&Array.isArray(r.P.steps)&&r.P.steps.length&&r.P.i<r.P.steps.length?r:null}catch(e){return null}}
 function runDrop(){try{localStorage.removeItem(RUNK)}catch(e){}}
 function runOffer(){const r=runLoad();if(!r||(r.P.lid&&S.logs.some(l=>l&&l.id===r.P.lid))){runDrop();return}const q=r.P,t=new Date(q.t0||r.saved),sets=Object.values(q.vals||{}).reduce((a,v)=>a+(Array.isArray(v)?v.length:0),0);
  const day=ymd(t)===ymd()?'heute':ymd(t)===ymd(addDays(new Date(),-1))?'gestern':'am '+DAYSL[dow(t)]+', '+t.getDate()+'.'+(t.getMonth()+1)+'.';
@@ -2787,6 +2862,8 @@ function runResume(q){if(q.trun&&q.tend)q.tleft=Math.max(0,(q.tend-Date.now())/1
  P=Object.assign(q,{mode:['rest','hold','prep'].includes(q.mode)?'idle':q.mode,done:q.done||{},trun:false,cur:null,day:q.day||ymd(new Date(q.t0||Date.now()))});
  /* a draft from before 11.12. has one weight per exercise (P.w): one per set from here on, so editing, deleting and undo keep each pair */
  P.steps.forEach(st=>{if(st&&st.w&&(P.vals[st.key]||[]).length&&!(P.ws&&Array.isArray(P.ws[st.key]))){P.ws=P.ws||{};P.ws[st.key]=pWs(st.key)}});
+ /* before 12.12. the summary kept its own duration (P.dur) next to the club one: the one in the summary field is what got saved */
+ if(P.club&&SESS[P.sid]&&SESS[P.sid].kind==='club'&&P.dur!=null&&P.club.raw==null){P.club.raw=String(P.dur);if(durOk(P.dur))P.club.dur=+P.dur}
  closeSheet();ensureAudio();wake(true);pOpen()}
 /* complaint check before training (Nutzer 08.12.: „die App soll vor dem Training kurz fragen, ob man Beschwerden hat“).
    „Keine“ starts at once. „Leicht“: hints, no progression in this session. „Deutlich“: recommends recovery instead, with a medical note.
@@ -2867,7 +2944,7 @@ function pRender(){
   else if(P.mode==='rate'){const rt=P.rates[st.key];
    h+='<h2 style="margin:24px 0 6px">'+(rt?'Alle Sätze erledigt':'Wie war\'s?')+'</h2><p class="cap" style="margin:0">'+(rt?'Bewertet mit „'+RATEN[rt]+'“. Unten kannst du es ändern.':'Daraus passt die App deinen nächsten Zielwert an.')+'</p>'+setChips(st);
    d='<div class="rate">'+[['easy','nächstes Mal mehr'],['ok','Ziel halten'],['hard','etwas zurück']].map(([k,s])=>'<button data-rate="'+k+'" aria-pressed="'+(rt===k)+'">'+RATEN[k]+'<span>'+s+'</span></button>').join('')+'</div>'}
-  else if(st.type==='club'){h+='<p class="cap" style="margin-top:12px">'+esc(st.cues[0])+'</p><div class="grid2" style="margin-top:14px"><label class="f">Dauer (Min)<input type="number" inputmode="numeric" min="1" max="600" id="cDur" value="'+P.club.dur+'"></label><label class="f">Notiz (Sparring, Runden …)<input type="text" id="cNote" value="'+esc(P.club.note)+'"></label></div><p class="note warn" id="cErr" role="alert" hidden></p>';
+  else if(st.type==='club'){const cb=clubBad()>=0;h+='<p class="cap" style="margin-top:12px">'+esc(st.cues[0])+'</p><div class="grid2" style="margin-top:14px"><label class="f">Dauer (Min)<input type="number" inputmode="numeric" min="1" max="600" id="cDur" value="'+esc(String(P.club.raw!=null?P.club.raw:P.club.dur))+'"'+(cb?' aria-invalid="true" aria-describedby="cErr" data-fe="cErr"':'')+'></label><label class="f">Notiz (Sparring, Runden …)<input type="text" id="cNote" value="'+esc(P.club.note)+'"></label></div><p class="note warn" id="cErr" role="alert"'+(cb?'>'+DURERR:' hidden>')+'</p>';
    d='<button class="btn full" id="pClub">Training eintragen</button>'}
   else if(st.type==='rounds'){h+='<div class="tmr" id="tmBox" style="margin-top:14px" aria-live="polite"><div class="ph2" id="tmPh">Bereit</div><div class="big" id="tmT">'+TN('0:10')+'</div><div class="rd" id="tmR"></div></div>';
    d='<button class="btn line full" id="pDoneStep">Block abschließen</button><div class="grid3"><button class="btn ghost" id="tmReset">Reset</button><button class="btn" id="tmGo">Start</button><button class="btn ghost" id="tmSkip" aria-label="Phase überspringen">Überspringen</button></div>'}
@@ -2908,11 +2985,17 @@ function logSet(val,fromHold){const st=pStep(),a=(P.vals[st.key]=P.vals[st.key]|
 /* go to a step: a finished exercise shows its sets and rating, a started one continues with the next set */
 function goStep(i){if(PR){PR.stop();PR=null}P.i=i;P.cur=null;P.tleft=null;P.trun=false;const st=P.steps[i],c=pCount(i);
  if(isSetStep(st)&&c>=st.sets){P.set=st.sets;P.mode='rate'}else{P.set=isSetStep(st)?c+1:1;P.mode='idle'}pRender()}
-function pNext(){if(P.i>=P.steps.length-1){P.mode='done';pRender();return}goStep(P.i+1)}
+function pNext(){if(P.i>=P.steps.length-1){pToDone();return}goStep(P.i+1)}
 function pPrev(){if(P.mode==='done'){goStep(P.i);return}if(P.i>0)goStep(P.i-1)}
 /* after finishing a step: the next open step; at the end back to main exercises that were skipped (not to skipped warm-up), then done */
 function pNextOpen(){const n=P.steps.length;for(let j=P.i+1;j<n;j++)if(!stepDone(j))return goStep(j);
- for(let j=0;j<P.i;j++)if(!stepDone(j)&&!P.steps[j].light)return goStep(j);P.mode='done';pRender()}
+ for(let j=0;j<P.i;j++)if(!stepDone(j)&&!P.steps[j].light)return goStep(j);pToDone()}
+/* club duration (review 12.12., V-01–V-03): P.club.raw = the text typed last (club form or summary, kept in the draft), P.club.dur =
+   the last valid value. Every way into the summary (Beenden, exercise list, next step) checks the text typed last: an invalid one
+   reopens the club form with its message instead of quietly taking an older value or the planned duration. */
+const DURERR='Dauer bitte in ganzen Minuten eintragen, von 1 bis 600.',durOk=v=>/^\d+$/.test(String(v==null?'':v).trim())&&+v>=1&&+v<=600;
+const clubBad=()=>P&&P.club&&P.club.raw!=null&&!durOk(P.club.raw)?P.steps.findIndex(s=>s.type==='club'):-1;
+function pToDone(){const ci=clubBad();if(ci>=0){goStep(ci);fErr('cErr',DURERR,'cDur');return false}P.mode='done';pRender();return true}
 /* after changing or deleting a set: set number and state of the current step follow the sets that are left */
 function pAfterEdit(){const st=pStep();if(P.mode!=='done'&&isSetStep(st)){const c=pCount(P.i);if(c>=st.sets){P.set=st.sets;if(P.mode==='idle')P.mode='rate'}else{P.set=c+1;if(P.mode==='rate')P.mode='idle'}}pRender()}
 /* exercise list: jump anywhere (equipment taken), see what is done */
@@ -2926,8 +3009,8 @@ function psetSheet(k){const st=pStep(),a=P.vals[st.key]||[];if(k>=a.length)retur
  sheet(sheetHead('Satz '+(k+1)+' ändern')+'<p class="cap" style="text-align:center;margin:0">'+esc(st.name)+'</p><div class="stepper" style="margin:16px auto 0"><button data-pes="-1" aria-label="Weniger">'+ic('minus')+'</button><input type="number" inputmode="numeric" min="0" id="peV" value="'+a[k]+'" aria-label="'+(st.type==='s'?'Sekunden':'Wiederholungen')+'"><button data-pes="1" aria-label="Mehr">'+ic('plus')+'</button></div>'+(st.w?'<label class="f" style="max-width:320px;margin:14px auto 0">'+(st.w===2?'Gewicht (kg)':'Zusatzgewicht (kg, optional)')+'<input type="number" step="0.5" min="0" inputmode="decimal" id="peW" value="'+(wk!=null?wk:'')+'" placeholder="'+(st.w===2?'kg':'ohne')+'"></label>':'')+'<p class="note warn" id="peErr" role="alert" hidden style="max-width:320px;margin:10px auto 0"></p><div class="pact" style="max-width:320px;margin:18px auto 0"><button class="btn full" id="peOk">Übernehmen</button><button class="btn dst full" id="peDel">Satz löschen</button></div>')}
 /* without sets (club, Regeneration, Solo rounds) the tiles show done steps instead of „Sätze 0 · bewertet 0“ (walkthrough 10.12.) */
 function pDone(){const hv=new Set(P.steps.filter(x=>!x.light&&(x.type==='r'||x.type==='s')).map(x=>x.key));const sets=Object.entries(P.vals).reduce((a,[k,v])=>a+(hv.has(k)?v.length:0),0),mins=Math.max(1,Math.round((Date.now()-P.t0)/60000));const ss=SESS[P.sid];
- const dur=ss.kind==='club'?P.club.dur:mins,dv=P.dur!=null?P.dur:dur;
- return '<h1 class="pname">Stark'+(S.profile.name?', '+esc(S.profile.name):'')+'!</h1><p class="cap" style="margin-top:4px">'+esc(ss.k)+' · '+esc(ss.n)+' geschafft.</p><div class="ds" style="--c:'+(hv.size?3:2)+';margin:16px 0"><div><span class="l">Minuten</span><span class="v nm">'+dur+'</span></div>'+(hv.size?'<div><span class="l">Sätze</span><span class="v nm">'+sets+'</span></div><div><span class="l">bewertet</span><span class="v nm">'+Object.keys(P.rates).length+'</span></div>':'<div><span class="l">Erledigt</span><span class="v nm">'+P.steps.filter((_,i)=>stepDone(i)).length+'/'+P.steps.length+'</span></div>')+'</div><h3>Wie anstrengend war die Einheit? (RPE)</h3><div class="rpe" style="margin-top:8px" role="group" aria-label="RPE 1 bis 10">'+Array.from({length:10},(_,i)=>'<button class="'+(P.rpe===i+1?'on':'')+'" data-rpe="'+(i+1)+'" aria-pressed="'+(P.rpe===i+1)+'">'+(i+1)+'</button>').join('')+'</div><div class="grid2" style="margin-top:12px"><label class="f">Dauer (Min)<input type="number" inputmode="numeric" min="1" max="600" id="dDur" value="'+esc(String(dv))+'"></label><label class="f">Notiz<input type="text" id="dNote" placeholder="Wie lief\'s?" value="'+esc(P.club.note)+'"></label></div><p class="note warn" id="dErr" role="alert"'+(P.sErr?'':' hidden')+'>'+(P.sErr?SAVEERR:'')+'</p>'+strikeHint()+'<button class="btn ghost full" id="pDiscard" style="margin-top:20px">Verwerfen</button>'}
+ const club=ss.kind==='club',dv=club?(P.club.raw!=null?P.club.raw:P.club.dur):(P.dur!=null?P.dur:mins),dur=durOk(dv)?+dv:club?P.club.dur:mins,sug=club&&!P.club.t1&&!P.club.ed;
+ return '<h1 class="pname">Stark'+(S.profile.name?', '+esc(S.profile.name):'')+'!</h1><p class="cap" style="margin-top:4px">'+esc(ss.k)+' · '+esc(ss.n)+' geschafft.</p><div class="ds" style="--c:'+(hv.size?3:2)+';margin:16px 0"><div><span class="l">Minuten</span><span class="v nm" id="pMin">'+dur+'</span></div>'+(hv.size?'<div><span class="l">Sätze</span><span class="v nm">'+sets+'</span></div><div><span class="l">bewertet</span><span class="v nm">'+Object.keys(P.rates).length+'</span></div>':'<div><span class="l">Erledigt</span><span class="v nm">'+P.steps.filter((_,i)=>stepDone(i)).length+'/'+P.steps.length+'</span></div>')+'</div><h3>Wie anstrengend war die Einheit? (RPE)</h3><div class="rpe" style="margin-top:8px" role="group" aria-label="RPE 1 bis 10">'+Array.from({length:10},(_,i)=>'<button class="'+(P.rpe===i+1?'on':'')+'" data-rpe="'+(i+1)+'" aria-pressed="'+(P.rpe===i+1)+'">'+(i+1)+'</button>').join('')+'</div><div class="grid2" style="margin-top:12px"><label class="f">Dauer (Min'+(sug?', Vorschlag':'')+')<input type="number" inputmode="numeric" min="1" max="600" id="dDur" value="'+esc(String(dv))+'"></label><label class="f">Notiz<input type="text" id="dNote" placeholder="Wie lief\'s?" value="'+esc(P.club.note)+'"></label></div><p class="note warn" id="dErr" role="alert"'+(P.sErr?'':' hidden')+'>'+(P.sErr?SAVEERR:'')+'</p>'+strikeHint()+'<button class="btn ghost full" id="pDiscard" style="margin-top:20px">Verwerfen</button>'}
 function strikeHint(){const td=dow(new Date()),w=weekOf(),sid=P.sid;if((w[td]||[]).includes(sid))return '';
  const other=[1,2,3,4,5,6].map(i=>(td+i)%7).find(i=>(w[i]||[]).includes(sid)&&!doneOn(ymd(dayDate(0,i)),sid));
  return other==null?'':'<div class="strike" id="pStrike"><span>'+esc(SESS[sid].k)+' stand für '+DAYSL[other]+' im Plan.</span><button class="btn line sm" data-strike="'+other+'">Dort streichen</button></div>'}
@@ -2944,7 +3027,7 @@ function fClr(f){if(!f||!f.dataset||f.dataset.fe==null)return;const id=f.dataset
    (review 11.12.: it was lost before) or a finished round/timer block; ticked warm-ups alone close the player */
 const pWorth=()=>Object.values(P.vals).some(v=>v.length)||!!P.club.t1||!!P.club.ed||Object.keys(P.done||{}).some(i=>{const s=P.steps[i];return !!s&&!s.light&&(s.type==='rounds'||s.type==='timer')});
 function pSave(){const dI=$('#dDur'),raw=String(dI?dI.value:P.dur!=null?P.dur:'').trim(),dur=+raw,nI=$('#dNote'),note=String(nI?nI.value:P.club.note||'').trim();
- if(!/^\d+$/.test(raw)||dur<1||dur>600){fErr('dErr','Dauer bitte in ganzen Minuten eintragen, von 1 bis 600.','dDur');return}
+ if(!durOk(raw)){fErr('dErr',DURERR,'dDur');return}
  P.dur=raw;P.club.note=note;const today=P.day||ymd();
  if(!P.lid)P.lid=Date.now().toString(36);runSave(); /* the draft carries the id before the log exists, also on a retry */
  const bak={mem:JSON.parse(JSON.stringify(S.mem)),prlog:S.prlog.slice(),logs:S.logs.slice(),q:S.hk.q.slice()};
@@ -2974,7 +3057,7 @@ let PSY=0;function pOpen(){PSY=window.scrollY;window.scrollTo(0,0);$('#player').
 function pClose(){clearInterval(PT);if(PR){PR.stop();PR=null}P=null;runDrop();$('#player').hidden=true;$('#player').innerHTML='';document.body.classList.remove('lock');wake(false);window.scrollTo(0,PSY)}
 $('#player').addEventListener('click',e=>{if(!P)return;const t=e.target.closest('button');if(!t)return;const st=pStep();
  if(t.dataset.strike!=null){const d=+t.dataset.strike,sid=P.sid;editWeek(0,'w',w=>planRemove(w,d,sid));$('#pStrike').innerHTML='<span>'+ic('check')+' Am '+DAYSL[d]+' gestrichen.</span>';render();return}
- if(t.id==='pX'){const w=pWorth();dialog('<h2>Einheit beenden?</h2><p class="muted">'+(w?'Weiter zum Abschluss: Dort speicherst du die Einheit oder verwirfst sie.':'Noch nichts eingetragen – die Einheit wird ohne Eintrag geschlossen.')+'</p>',()=>{if(pWorth()){P.mode='done';pRender()}else pClose()},w?'Zum Abschluss':'Beenden',w?0:1);return}
+ if(t.id==='pX'){const w=pWorth();dialog('<h2>Einheit beenden?</h2><p class="muted">'+(w?'Weiter zum Abschluss: Dort speicherst du die Einheit oder verwirfst sie.':'Noch nichts eingetragen – die Einheit wird ohne Eintrag geschlossen.')+'</p>',()=>{if(pWorth())pToDone();else pClose()},w?'Zum Abschluss':'Beenden',w?0:1);return}
  if(t.id==='pList')return plistSheet();
  if(t.id==='pPrev')return pPrev();if(t.id==='pNext')return pNext();
  if(t.dataset.pset!=null)return psetSheet(+t.dataset.pset);
@@ -2991,7 +3074,7 @@ $('#player').addEventListener('click',e=>{if(!P)return;const t=e.target.closest(
  if(t.dataset.rest){P.end+=(+t.dataset.rest)*1000;P.restLen=Math.max(P.restLen+(+t.dataset.rest),1);runSave();return}
  if(t.dataset.rate){P.rates[st.key]=t.dataset.rate;pNextOpen();return}
  if(t.id==='pDoneStep'){if(st.type==='chk'||st.type==='chks'||st.type==='timer'||st.type==='rounds'){(P.vals[st.key]=P.vals[st.key]||[]);}P.done[P.i]=1;pNextOpen();return}
- if(t.id==='pClub'){const raw=String($('#cDur').value).trim(),v=+raw;if(!/^\d+$/.test(raw)||v<1||v>600){fErr('cErr','Dauer bitte in ganzen Minuten eintragen, von 1 bis 600.','cDur');return}
+ if(t.id==='pClub'){const raw=String($('#cDur').value).trim(),v=+raw;P.club.raw=raw;if(!durOk(raw)){fErr('cErr',DURERR,'cDur');return}
   P.club.t1=Date.now();P.club.dur=v;delete P.dur;P.club.note=$('#cNote').value.trim();P.done[P.i]=1;pNextOpen();return}
  if(t.id==='pTim'){if(P.trun){P.trun=false;P.tleft=Math.max(0,(P.tend-Date.now())/1000)}else{const l=P.tleft!=null?P.tleft:st.v;P.tend=Date.now()+l*1000;P.trun=true;beep(1500,.2)}pRender();return}
  if(t.id==='tmGo'&&PR){if(PR.s.phase==='done'){PR.reset();PR.start()}else PR.s.run?PR.pause():PR.start();return}if(t.id==='tmReset'&&PR){PR.reset();return}if(t.id==='tmSkip'&&PR){PR.skip();return}
@@ -3000,8 +3083,9 @@ $('#player').addEventListener('click',e=>{if(!P)return;const t=e.target.closest(
  if(t.id==='pDiscard'){dialog('<h2>Einheit verwerfen?</h2><p>Die Sätze dieser Einheit werden nicht gespeichert.</p>',pClose,'Verwerfen',1);return}
 });
 /* club entry before „Training eintragen“ (second review 11.12.): kept as pending input (P.club.ed), so „Beenden“ leads to the summary */
-$('#player').addEventListener('input',e=>{const t=e.target;if(!P)return;if(t.id==='pVal')P.cur=+t.value;else if(t.id==='dDur')P.dur=t.value;else if(t.id==='dNote')P.club.note=t.value;
- else if(t.id==='cNote'){P.club.note=t.value;P.club.ed=1}else if(t.id==='cDur'){const v=String(t.value).trim();if(/^\d+$/.test(v)&&+v>=1&&+v<=600)P.club.dur=+v;P.club.ed=1}else return;
+$('#player').addEventListener('input',e=>{const t=e.target;if(!P)return;const club=SESS[P.sid].kind==='club';
+ if(t.id==='pVal')P.cur=+t.value;else if(t.id==='dDur'){P.dur=t.value;if(club){P.club.raw=t.value;if(durOk(t.value))P.club.dur=+t.value;P.club.ed=1;const lb=t.closest('label');if(lb&&lb.firstChild&&lb.firstChild.nodeType===3)lb.firstChild.nodeValue='Dauer (Min)'}if(durOk(t.value)&&$('#pMin'))$('#pMin').textContent=+t.value}else if(t.id==='dNote')P.club.note=t.value;
+ else if(t.id==='cNote'){P.club.note=t.value;P.club.ed=1}else if(t.id==='cDur'){P.club.raw=t.value;if(durOk(t.value))P.club.dur=+t.value;P.club.ed=1;delete P.dur}else return;
  runSoon()});
 document.addEventListener('input',e=>fClr(e.target),true);
 
@@ -3040,20 +3124,23 @@ let AUR=null;
 async function sbTok(force){
  if(!AU)throw new SBErr('Nicht angemeldet',401,'noauth');
  if(!force&&AU.at&&AU.exp>Date.now()/1000+60)return AU.at;
- const p=AUR||(AUR=(async()=>{try{auTake(await sbFetch('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:AU.rt}}))}
-  catch(e){if([400,401,403,404].includes(e.st)){auLost('Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.');throw new SBErr('lost',401,'lost')}throw e}
-  finally{AUR=null}})());
- await p;if(!AU)throw new SBErr('lost',401,'lost');return AU.at}
-async function sbAuth(path,o={}){let t=await sbTok();
- try{return await sbFetch(path,Object.assign({},o,{tok:t}))}
- catch(e){if(e.st!==401||!AU)throw e;t=await sbTok(true);return sbFetch(path,Object.assign({},o,{tok:t}))}}
+ const g=AUG,rt=AU.rt;
+ const p=AUR||(AUR=(async()=>{try{const d=await sbFetch('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:rt}});
+   if(AUG!==g||!AU||AU.rt!==rt)throw new SBErr('lost',401,'lost');/* logged out or another login meanwhile: never take this answer */
+   auTake(d)}
+  catch(e){if(AUG===g&&[400,401,403,404].includes(e.st)){auLost('Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.');throw new SBErr('lost',401,'lost')}throw e}
+  finally{if(AUR===p)AUR=null}})());
+ await p;if(!AU||AUG!==g)throw new SBErr('lost',401,'lost');return AU.at}
+async function sbAuth(path,o={}){const g=AUG,ok=r=>{if(AUG!==g)throw new SBErr('lost',401,'lost');return r};let t=await sbTok();
+ try{return ok(await sbFetch(path,Object.assign({},o,{tok:t})))}
+ catch(e){if(e.code==='lost'||e.st!==401||!AU||AUG!==g)throw e;t=await sbTok(true);return ok(await sbFetch(path,Object.assign({},o,{tok:t})))}}
 const rpc=(fn,a)=>sbAuth('/rest/v1/rpc/'+fn,{body:a||{}});
 const rpcAnon=(fn,a)=>sbFetch('/rest/v1/rpc/'+fn,{body:a||{}});
 const normCode=c=>{const s=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return s.length===10?s.slice(0,5)+'-'+s.slice(5):s};
 const normName=n=>String(n||'').trim().toLowerCase();
 const NAMERX=/^[a-z0-9_.]{3,20}$/;
-const FXINFO='Freunde sehen deine Einheiten (Tag, Einheit, Dauer, Anstrengung), deinen Wochenstand, Rekorde und Skill-Stufen. Ruhepuls, Gewicht, Beschwerden, Ernährung, Notizen und DNA bleiben auf diesem Gerät.';
-function auClear(){AU=null;auSave();FXD=null;FXT=0;FXA=0;FXCT=0;FXE='';FXMSG=null;try{localStorage.removeItem(FXC)}catch(e){}clearTimeout(FXPT)}
+const FXINFO='Freunde sehen deine Einheiten (Tag, Einheit, Dauer, Anstrengung) – auch die aus Apple Health übernommenen –, deinen Wochenstand, Rekorde und Skill-Stufen. Hochgeladen wird erst, wenn du einen Freund hast. Ruhepuls, Gewicht, Beschwerden, Ernährung, Notizen und DNA bleiben auf diesem Gerät.';
+function auClear(){AUG++;AUR=null;FXL=null;AU=null;auSave();FXD=null;FXT=0;FXA=0;FXCT=0;FXE='';FXMSG=null;try{localStorage.removeItem(FXC)}catch(e){}clearTimeout(FXPT)}
 /* session gone (refresh refused, account deleted elsewhere): local training stays, the login screen comes back */
 function auLost(msg){if(!AU)return;auClear();closeSheet();const g=$('#dlg');if(!g.hidden){if(g.classList.contains('onb')){g.hidden=true;g.classList.remove('onb')}else dlgClose()}render();authOpen(msg)}
 
@@ -3066,18 +3153,20 @@ function authPaint(){
   '<h1 id="auT" tabindex="-1">'+(up?'Konto erstellen':'Anmelden')+'</h1>'+
   '<p class="cap" style="margin:0 0 12px">'+(up?'Registrieren geht nur mit einem Einladungscode – den bekommst du von der Person, die dich eingeladen hat. Danach läuft die App auch offline.':'Das Konto brauchst du für Freunde und Rangliste. Freunde sehen deine Einheiten, Rekorde und Skill-Stufen – Ruhepuls, Gewicht, Ernährung und Notizen bleiben auf diesem Gerät. Einmal anmelden, danach läuft die App auch offline.')+'</p>'+
   '<div class="seg"><div role="group" aria-label="Anmelden oder Konto erstellen"><button type="button" data-aum="in" class="'+(up?'':'on')+'" aria-pressed="'+!up+'">Anmelden</button><button type="button" data-aum="up" class="'+(up?'on':'')+'" aria-pressed="'+up+'">Registrieren</button></div></div>'+
-  (AUX?'<p class="note'+(AUX[1]?'':' warn')+'" role="status">'+esc(AUX[0])+'</p>':'')+
+  '<p id="auX" class="note'+(AUX&&!AUX[1]?' warn':'')+'" role="status"'+(AUX?'>'+esc(AUX[0]):' hidden>')+'</p>'+
   '<form id="auF" novalidate>'+
    (up?'<label class="f">Einladungscode<input type="text" id="auC" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-FGHJK"></label>'+
     '<label class="f">Benutzername<input type="text" id="auU" autocomplete="nickname" autocapitalize="none" spellcheck="false" placeholder="z. B. alex_92" aria-describedby="auUh"><span class="fh" id="auUh">So finden dich Freunde. 3–20 Zeichen: a–z, 0–9, _ und Punkt.</span></label>':'')+
    '<label class="f">E-Mail<input type="email" id="auE" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>'+
    '<label class="f">Passwort<input type="password" id="auP" autocomplete="'+(up?'new-password':'current-password')+'"'+(up?' aria-describedby="auPh"':'')+'>'+(up?'<span class="fh" id="auPh">Mindestens 8 Zeichen.</span>':'')+'</label>'+
    '<p class="note warn" id="auErr" role="alert" hidden></p>'+
-   (up?'':'<button type="button" class="lnk aulnk" id="auFg">Hilfe beim Passwort</button>')+
+   (up?'':'<button type="button" class="lnk aulnk" id="auFg">Hilfe beim Passwort</button><button type="button" class="lnk aulnk" id="auPriv">Datenschutz</button>')+
   '</form>'+
-  (up?'<div class="card auinfo"><h3>Was Freunde sehen</h3><p>Deine Einheiten (Tag, Einheit, Dauer, Anstrengung), deinen Wochenstand, Rekorde und Skill-Stufen.</p><p><b>Nur auf deinem Gerät</b> bleiben Ruhepuls, Gewicht, Beschwerden, Ernährung, Notizen und DNA. Mit dem Konto stimmst du dem zu.</p></div>':'')+
+  (up?'<div class="card auinfo"><h3>Was Freunde sehen</h3><p>Deine Einheiten (Tag, Einheit, Dauer, Anstrengung), deinen Wochenstand, Rekorde und Skill-Stufen.</p><p><b>Nur auf deinem Gerät</b> bleiben Ruhepuls, Gewicht, Beschwerden, Ernährung, Notizen und DNA. Mit dem Konto stimmst du dem zu.</p><button type="button" class="lnk aulnk" id="auPriv">Datenschutzerklärung lesen</button></div>':'')+
   '</div><div class="obf"><button class="btn" type="submit" form="auF" id="auGo">'+(up?'Konto erstellen':'Anmelden')+'</button></div>';
  $('#auPan').innerHTML=h;AUF.forEach(id=>{const e=$('#'+id);if(e&&old[id]!=null)e.value=old[id]});segFit()}
+/* changes the note on the open login screen in place (keeps what is typed and the focus) */
+function auNote(msg,info){AUX=msg?[msg,!!info]:null;const e=$('#auX');if(!e)return;e.textContent=msg||'';e.hidden=!msg;e.classList.toggle('warn',!!msg&&!info)}
 function authClose(){$('#auth').hidden=true;$('#auPan').innerHTML='';AUX=null;unlock()}
 function auErr(t,id){const e=$('#auErr');if(!e)return;e.textContent=t;e.hidden=false;document.querySelectorAll('#auF [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
  const f=id&&$('#'+id);if(f){f.setAttribute('aria-invalid','true');try{f.focus()}catch(_){}}}
@@ -3112,17 +3201,49 @@ async function auGo(){
    const d=await sbFetch('/auth/v1/signup',{body:{email:em,password:pw,data:{invite:code,username:name}}});
    /* „Confirm email“ on in the project: no session yet */
    if(!d||!d.access_token){AUM='in';authOpen('Fast geschafft: Bestätige deine E-Mail über den Link in der Mail und melde dich dann hier an.',1);const e=$('#auE');if(e)e.value=em;return}
-   auTake(d)}
-  else auTake(await sbFetch('/auth/v1/token?grant_type=password',{body:{email:em,password:pw}}));
+   AUG++;auTake(d)}
+  else{const d=await sbFetch('/auth/v1/token?grant_type=password',{body:{email:em,password:pw}});AUG++;auTake(d)}
   auDone()
  }catch(x){auErr(auMsg(x,up))}finally{auBusy(false)}}
 /* after login: training of another account on this device → take it over or start fresh (this is rare: a shared phone) */
 function auDone(){const uid=AU.uid,other=S.uid&&S.uid!==uid&&(S.onb||S.logs.length);
  const go=()=>{S.uid=uid;save();authClose();fxLoadCache();render();boot2();fxPushSoon(800);fxPull(0)};
- if(other)dialog('<h2>Anderes Konto</h2><p class="muted">Auf diesem Gerät liegt das Training eines anderen Kontos. Für dieses Konto übernehmen oder neu anfangen?</p>',go,'Übernehmen',0,
-  {no:'Neu anfangen',noDst:1,onNo:()=>{const keep=S.ts;S=defaults();S.week=genWeek(S.thai,S.fuss);S.mig=4;S.ts=keep;try{localStorage.removeItem(FXK)}catch(e){}go()}});
+ if(other)dialog('<h2>Anderes Konto</h2><p class="muted">Auf diesem Gerät liegt das Training eines anderen Kontos. Für dieses Konto übernehmen oder neu anfangen? „Neu anfangen“ löscht Training, offene Einheit und DNA-Paket auf diesem Gerät.</p>',go,'Übernehmen',0,
+  {no:'Neu anfangen',noDst:1,onNo:()=>{const keep=S.ts,pk=!!PK&&!PKIN;S=defaults();S.week=genWeek(S.thai,S.fuss);S.mig=4;S.ts=keep;runDrop();
+   try{localStorage.removeItem(FXK);localStorage.removeItem(PKK)}catch(e){}if(pk&&NAT)nat('pkg.save',{json:null}).catch(()=>{});go();if(pk)setTimeout(()=>location.reload(),400)}});
  else go()}
-function auOut(){const at=AU&&AU.at;if(at)sbFetch('/auth/v1/logout?scope=local',{tok:at}).catch(()=>{});auClear();closeSheet();render();authOpen()}
+/* logout (acceptance 12.12.): ends on this device at once, the server is told with this session's own tokens.
+   Stored first in AUO, removed only when the server confirms or refuses the session (= already gone). Without an answer
+   (offline, timeout, 5xx, 429) it stays and goes out again at start, online and on return to the app (auoRun); the login screen
+   says „noch nicht bestätigt“ and, once the server confirms while it is still open, „Abmeldung beim Server bestätigt“. */
+const AUO='hybriddna.out',AUOT='Auf diesem Gerät abgemeldet. Der Server hat das noch nicht bestätigt – die App holt es nach, sobald du wieder online bist.';
+let AUOB=null;
+const auoGet=()=>{try{const a=JSON.parse(localStorage.getItem(AUO)||'[]',JSAFE);return Array.isArray(a)?a.filter(o=>o&&typeof o.rt==='string'&&o.rt&&typeof o.k==='string'):[]}catch(e){return []}};
+const auoSet=a=>{try{a.length?localStorage.setItem(AUO,JSON.stringify(a.slice(-5))):localStorage.removeItem(AUO)}catch(e){}};
+/* one session: true = server confirmed or the session is gone, false = try again later (o carries new tokens after a refresh) */
+async function auoOne(o){const soft=e=>e.code==='offline'||e.st>=500||e.st===429;
+ if(o.at&&o.exp>Date.now()/1000+30){try{await sbFetch('/auth/v1/logout?scope=local',{tok:o.at});return true}catch(e){if(soft(e))return false}}
+ let d;try{d=await sbFetch('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:o.rt}})}catch(e){return !soft(e)}
+ if(!d||!d.access_token)return true;
+ o.at=d.access_token;o.rt=d.refresh_token||o.rt;o.exp=Math.floor(Date.now()/1000)+(+d.expires_in||3600);
+ try{await sbFetch('/auth/v1/logout?scope=local',{tok:o.at});return true}catch(e){return !soft(e)}}
+/* sends every waiting logout once (x = the one just made: sent even when storage is full, and after a run already under way);
+   resolves to the keys still waiting */
+function auoRun(x){if(!FX)return Promise.resolve([]);if(AUOB)return x?AUOB.then(()=>auoRun(x)):AUOB;
+ const a=auoGet();if(x&&!a.some(y=>y.k===x.k))a.push(x);if(!a.length)return Promise.resolve([]);const okK=new Set();
+ const p=AUOB=(async()=>{try{for(const o of a){const done=await auoOne(o),cur=auoGet(),i=cur.findIndex(y=>y.k===o.k),e={k:o.k,at:o.at,rt:o.rt,exp:o.exp};
+    if(done){okK.add(o.k);if(i>=0)cur.splice(i,1)}else if(i>=0)cur[i]=e;else cur.push(e);auoSet(cur);if(!done)break}}
+  catch(e){}finally{if(AUOB===p)AUOB=null}
+  const left=[...new Set(auoGet().map(y=>y.k).concat(a.filter(o=>!okK.has(o.k)).map(o=>o.k)))];
+  if(!left.length&&AUX&&AUX[0]===AUOT&&!$('#auth').hidden)auNote('Abmeldung beim Server bestätigt.',1);return left})();
+ return p}
+function auOut(){if(!AU)return;const o={k:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:AU.at,rt:AU.rt,exp:AU.exp};auoSet(auoGet().concat([o]));
+ auClear();closeSheet();render();authOpen();
+ auoRun(o).then(left=>{if(left.includes(o.k)&&!AU&&!$('#auth').hidden)auNote(AUOT,1)})}
+/* every device (review 12.12.): only when the server confirms – otherwise nothing changes here and the message says so */
+async function auOutAll(){if(!AU)return;try{await sbAuth('/auth/v1/logout?scope=global',{})}
+ catch(x){if(x.code!=='lost')toast(x.code==='offline'?netT(x)+' – nicht abgemeldet. Versuch es gleich noch mal.':'Abmelden ging nicht ('+String(x.message).slice(0,80)+')');return}
+ auClear();closeSheet();render();authOpen('Auf allen Geräten abgemeldet. Sitzungen auf anderen Geräten enden spätestens nach einer Stunde.',1)}
 function pwSheet(){sheet(sheetHead('Passwort ändern')+'<form id="pwF" novalidate><input type="email" autocomplete="username" value="'+esc(AU.email)+'" hidden><label class="f">Neues Passwort<input type="password" id="pwN" autocomplete="new-password" aria-describedby="pwH"></label><p class="note" id="pwH">Mindestens 8 Zeichen.</p><p class="note warn" id="pwErr" role="alert" hidden></p><button class="btn full" type="submit" id="pwOk" style="margin-top:14px">Speichern</button></form>')}
 async function pwSave(){const i=$('#pwN'),b=$('#pwOk');if(!i||b.disabled)return;const p=i.value,er=t=>{const e=$('#pwErr');e.textContent=t;e.hidden=false;i.setAttribute('aria-invalid','true');try{i.focus()}catch(_){}};
  if(p.length<8)return er('Das Passwort braucht mindestens 8 Zeichen.');
@@ -3133,7 +3254,7 @@ async function pwSave(){const i=$('#pwN'),b=$('#pwOk');if(!i||b.disabled)return;
 /* settings → Konto (top of the settings) */
 function fxSet(){if(!FX||!AU)return '';
  return '<h2 class="gl">Konto</h2><div class="list"><div class="li"><span class="grow">Benutzername</span><span class="muted">'+esc(AU.u||'–')+'</span></div><div class="li"><span class="grow">E-Mail</span><span class="muted fxem">'+esc(AU.email)+'</span></div>'+
-  '<button class="li lnk" id="sPw">Passwort ändern</button><button class="li lnk" id="sOut">Abmelden</button><button class="li lnk dst" id="sDel">Konto löschen</button></div><p class="note" style="margin:6px 16px 0">'+FXINFO+'</p>'}
+  '<button class="li lnk" id="sPw">Passwort ändern</button><button class="li lnk" id="sOut">Abmelden</button><button class="li lnk" id="sOutAll">Auf allen Geräten abmelden</button><button class="li lnk" id="sPriv">Datenschutzerklärung</button><button class="li lnk dst" id="sDel">Konto löschen</button></div><p class="note" style="margin:6px 16px 0">'+FXINFO+'</p>'}
 
 /* ---- what friends see: collected from the local state, pushed as a diff against the last upload (FXK) ---- */
 const FXID=/^[A-Za-z0-9_-]{1,40}$/,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -3151,11 +3272,12 @@ function fxCollect(){
  return {ss,ws,share:{prs,skills}}}
 const fxPct=w=>w.plan>0?Math.min(100,Math.floor(w.done*100/w.plan)):w.done>0?100:0;
 function fxMine(){const c=fxCollect();for(const k in c.ws)c.ws[k].pct=fxPct(c.ws[k]);return c}
-function fxSnap(){try{const s=JSON.parse(localStorage.getItem(FXK)||'null');if(s&&AU&&s.uid===AU.uid&&s.s&&s.w)return s}catch(e){}return {uid:AU&&AU.uid,t:0,s:{},w:{},sh:''}}
+function fxSnap(){try{const s=JSON.parse(localStorage.getItem(FXK)||'null',JSAFE);if(s&&AU&&s.uid===AU.uid&&s.s&&s.w)return s}catch(e){}return {uid:AU&&AU.uid,t:0,s:{},w:{},sh:''}}
 function fxPushSoon(ms=4000){if(!FX||!AU)return;clearTimeout(FXPT);FXPT=setTimeout(fxPush,ms)}
 /* upload what changed since the last upload; once a day everything again (heals a lost upload); deleted sessions go with del */
+/* data minimisation (review 12.12., A): nothing goes up before the first friendship – without friends nobody could see it */
 async function fxPush(){
- if(!FX||!AU)return;if(FXPB){FXPA=true;return}FXPB=true;
+ if(!FX||!AU||!FXD||!fxFriends().length)return;if(FXPB){FXPA=true;return}FXPB=true;
  try{const c=fxCollect(),J=JSON.stringify,sn=fxSnap(),full=!sn.t||Date.now()-sn.t>864e5,body={};
   const ses=Object.values(c.ss).filter(x=>full||sn.s[x.id]!==J(x)),del=Object.keys(sn.s).filter(id=>!c.ss[id]),wks=Object.values(c.ws).filter(x=>full||sn.w[x.wk]!==J(x));
   if(ses.length)body.sessions=ses;if(del.length)body.del=del;if(wks.length)body.weeks=wks;if(full||sn.sh!==J(c.share))body.share=c.share;
@@ -3167,17 +3289,19 @@ async function fxPush(){
  finally{FXPB=false;if(FXPA){FXPA=false;fxPushSoon(1000)}}}
 /* friends' data: one call. Throttled by the last attempt (offline must not loop through render) */
 function fxPull(maxAge){
- if(!FX||!AU)return Promise.resolve();if(FXL)return FXL;if(maxAge&&Date.now()-FXA<maxAge)return Promise.resolve();FXA=Date.now();
- FXL=(async()=>{try{const d=await rpc('hd_state',{p_wk:wkKey(0)});
+ if(!FX||!AU)return Promise.resolve();if(FXL&&FXLG===AUG)return FXL;if(maxAge&&Date.now()-FXA<maxAge)return Promise.resolve();FXA=Date.now();
+ const g=FXLG=AUG;FXL=(async()=>{try{const d=await rpc('hd_state',{p_wk:wkKey(0)});
    if(!d||!Array.isArray(d.people))throw new SBErr('Antwort unvollständig',500,'bad');
    const me=d.people.find(p=>p.rel==='me');if(!me){auLost('Dieses Konto gibt es nicht mehr.');return}
    ['weeks','sessions','shares','reactions'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
-   FXD=d;FXT=FXCT=Date.now();FXE='';if(AU.u!==me.u){AU.u=me.u;auSave()}fxCacheSave()}
+   FXD=d;FXT=FXCT=Date.now();FXE='';if(AU.u!==me.u){AU.u=me.u;auSave()}fxCacheSave();if(fxFriends().length)fxPushSoon(800)}
   catch(e){FXE=e.code==='lost'?'':e.code==='offline'?(e.message==='timeout'?'timeout':'offline'):String(e.message||'Fehler')}
-  finally{FXL=null}fxRe()})();
+  finally{if(FXLG===g)FXL=null}if(AUG===g)fxRe()})();
  return FXL}
 const fxCacheSave=()=>{try{if(AU&&FXD)localStorage.setItem(FXC,JSON.stringify({uid:AU.uid,t:FXCT,d:FXD}))}catch(e){}};
-function fxLoadCache(){if(!AU)return;try{const c=JSON.parse(localStorage.getItem(FXC)||'null');if(c&&c.uid===AU.uid&&c.d&&Array.isArray(c.d.people)){FXD=c.d;FXCT=c.t||0}}catch(e){}}
+/* E (12.12.): offline the friends' data from the last load shows for at most 14 days (with its age in fxStale), then it goes */
+const FXMAX=14*864e5;
+function fxLoadCache(){if(!AU)return;try{const c=JSON.parse(localStorage.getItem(FXC)||'null',JSAFE);if(c&&c.uid===AU.uid&&c.d&&Array.isArray(c.d.people)){if(!(Date.now()-(c.t||0)<FXMAX)){localStorage.removeItem(FXC);return}FXD=c.d;FXCT=c.t||0}}catch(e){}}
 
 /* ---- Freunde tab: Rangliste, Feed, Freunde; profile of a friend as a sheet ---- */
 const hasO=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -3188,6 +3312,8 @@ const fxFriends=()=>FXD?FXD.people.filter(p=>p.rel==='friend'):[];
 const fxIn=()=>FXD?FXD.people.filter(p=>p.rel==='in'):[];
 const fxWeek=(u,wk)=>{if(FXD&&u===FXD.me){const w=fxMine().ws[wk];return w||null}const w=FXD&&FXD.weeks.find(x=>x.u===u&&x.wk===wk);return w?{done:+w.done||0,plan:+w.plan||0,min:+w.min||0,pct:cl(+w.pct||0,0,100)}:null};
 const fxW0=()=>({done:0,plan:0,min:0,pct:0});
+/* the friends' number is its own measure and says so (review 12.12., W-02): „Wochenaktivität · 1 von 1 Einheiten“, not „vom Plan“ */
+const fxAkt=w=>'Wochenaktivität '+(w.plan?w.pct+' % · '+w.done+' von '+w.plan+' Einheiten':'· '+w.done+' '+(w.done===1?'Einheit':'Einheiten')+', ohne Plan');
 const fxRx=(o,t)=>FXD?FXD.reactions.filter(r=>r.o===o&&r.t===t):[];
 const kwOf=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-dow(d)),y=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-y)/864e5-3+dow(y))/7)};
 const fxDay=k=>{if(k===ymd())return 'Heute';if(k===ymd(addDays(new Date(),-1)))return 'Gestern';const d=pymd(k);return DAYS[dow(d)]+', '+d.getDate()+'. '+MON[d.getMonth()]};
@@ -3228,11 +3354,11 @@ function fxRang(){
  /* news since the tab was last opened: reactions to my things and open requests */
  const nw=fxNewList(FXS0).slice(0,6),inc=fxIn();
  if(nw.length||inc.length)h+='<div class="card fxnew sec" role="group" aria-labelledby="fxNw"><h3 id="fxNw">Neu für dich</h3><ul>'+nw.map(r=>'<li>'+ic(r.k==='gas'?'bolt':'fist')+'<span>'+fxRxText(r)+'</span></li>').join('')+inc.map(p=>'<li>'+ic('plus')+'<span><b>'+esc(p.u)+'</b> möchte mit dir befreundet sein</span></li>').join('')+'</ul>'+(inc.length?'<button class="btn sm line" data-go="freunde/freunde">'+(inc.length===1?'Anfrage ansehen':inc.length+' Anfragen ansehen')+'</button>':'')+'</div>';
- h+='<section class="hero tab" aria-labelledby="fxH">'+wallWord(nf?'PLATZ '+mr.rk:'KW '+kwOf(new Date()),'fw')+'<span class="rail" aria-hidden="true"></span><span class="shade" aria-hidden="true"></span><div class="hbot"><div class="htx"><span class="hl"><i aria-hidden="true"></i>Diese Woche</span><h2 id="fxH">'+(nf?'Platz '+mr.rk+' von '+rows.length:'Noch ohne Freunde')+'</h2><p class="hm"><b>'+mr.w.done+' '+(mr.w.done===1?'Einheit':'Einheiten')+'</b> · '+(mr.w.plan?mr.w.pct+' % von '+mr.w.plan+' geplanten':'ohne Plan')+'</p></div>'+(nf?'':'<button class="hgo alt" data-go="freunde/freunde">'+ic('plus')+'Freunde finden</button>')+'</div></section>';
+ h+='<section class="hero tab" aria-labelledby="fxH">'+wallWord(nf?'PLATZ '+mr.rk:'KW '+kwOf(new Date()),'fw')+'<span class="rail" aria-hidden="true"></span><span class="shade" aria-hidden="true"></span><div class="hbot"><div class="htx"><span class="hl"><i aria-hidden="true"></i>Diese Woche</span><h2 id="fxH">'+(nf?'Platz '+mr.rk+' von '+rows.length:'Noch ohne Freunde')+'</h2><p class="hm">'+fxAkt(mr.w)+'</p></div>'+(nf?'':'<button class="hgo alt" data-go="freunde/freunde">'+ic('plus')+'Freunde finden</button>')+'</div></section>';
  h+='<h2 class="gl sec">Wochen-Rangliste</h2><div class="list">'+rows.map(r=>{const m=r.id===me;
-  return '<div class="li fxr'+(m?' me':'')+'"><span class="rk num" aria-hidden="true">'+r.rk+'</span><button class="fxn" data-fxp="'+esc(r.id)+'"><span class="t"><b>'+esc(m?(AU.u||'Du'):r.u)+'</b>'+(m?' · du':'')+'<span class="vh">, Platz '+r.rk+'</span></span><span class="fxb" aria-hidden="true"><i style="width:'+r.w.pct+'%"></i></span><span class="cap num">'+r.w.done+' '+(r.w.done===1?'Einheit':'Einheiten')+' · '+r.w.pct+' % vom Plan · '+de(r.w.min)+' Min</span></button>'+
+  return '<div class="li fxr'+(m?' me':'')+'"><span class="rk num" aria-hidden="true">'+r.rk+'</span><button class="fxn" data-fxp="'+esc(r.id)+'"><span class="t"><b>'+esc(m?(AU.u||'Du'):r.u)+'</b>'+(m?' · du':'')+'<span class="vh">, Platz '+r.rk+'</span></span><span class="fxb" aria-hidden="true"><i style="width:'+r.w.pct+'%"></i></span><span class="cap num">'+fxAkt(r.w)+' · '+de(r.w.min)+' Min</span></button>'+
    (m?(rxWho('w:'+wk)?'<div class="rxs">'+rxWho('w:'+wk)+'</div>':''):'<div class="rxs">'+rxBtn(r.id,'w:'+wk,'respekt',r.u)+rxBtn(r.id,'w:'+wk,'gas',r.u)+'</div>')+'</div>'}).join('')+'</div>'+
-  '<p class="note" style="margin:6px 16px 0">Gezählt wird jede Einheit der Woche außer Regeneration, egal an welchem Tag und auch zusätzliche, im Verhältnis zum eigenen Plan (höchstens 100 %). Bei Gleichstand entscheiden die Minuten.</p>';
+  '<p class="note" style="margin:6px 16px 0">Wochenaktivität: Gezählt wird jede Einheit der Woche außer Regeneration, egal an welchem Tag, welcher Sport und auch zusätzliche, im Verhältnis zur Zahl der geplanten Einheiten (höchstens 100 %). Das ist eine eigene Zahl, nicht der Plan unter Training. Bei Gleichstand entscheiden die Minuten.</p>';
  return h}
 function fxItem(x){const me=x.u===FXD.me,t='s:'+x.id,dur=+x.dur||0,rpe=+x.rpe||0;
  return '<div class="li fxf">'+fxPt(x)+'<span class="grow"><span class="t"><b>'+esc(me?'Du':fxName(x.u))+'</b> · '+esc(x.k)+'</span><br><span class="cap num">'+[dur?dur+' Min':'',rpe?'Anstrengung '+rpe:''].filter(Boolean).join(' · ')+'</span>'+(me&&fxRx(FXD.me,t).length?'<br>'+rxWho(t):'')+'</span>'+(me?'':rxBtn(x.u,t,'respekt',fxName(x.u)))+'</div>'}
@@ -3245,16 +3371,16 @@ function fxFriendsView(){const wk=wkKey(0),inc=fxIn(),out=FXD.people.filter(p=>p
   '<p class="note'+(FXMSG&&FXMSG[1]?' warn':'')+'" id="fxMsg" role="status" style="margin:6px 16px 0">'+(FXMSG?esc(FXMSG[0]):'Dein Benutzername: <b>'+esc(AU.u||'')+'</b> – gib ihn Freunden, damit sie dich finden.')+'</p>';
  if(inc.length)h+='<h2 class="gl sec">Anfragen an dich</h2><div class="list">'+inc.map(p=>'<div class="li fxrq"><span class="grow"><b>'+esc(p.u)+'</b><br><span class="cap">möchte mit dir befreundet sein</span></span><button class="btn sm" data-fxa="'+(+p.fid)+'" data-fxok="1" aria-label="Annehmen: '+esc(p.u)+'">Annehmen</button><button class="btn sm ghost" data-fxa="'+(+p.fid)+'" data-fxok="0" aria-label="Ablehnen: '+esc(p.u)+'">Ablehnen</button></div>').join('')+'</div>';
  if(out.length)h+='<h2 class="gl sec">Deine Anfragen</h2><div class="list">'+out.map(p=>'<div class="li fxrq"><span class="grow"><b>'+esc(p.u)+'</b><br><span class="cap">wartet auf Bestätigung</span></span><button class="btn sm ghost" data-fxw="'+esc(p.id)+'" aria-label="Zurückziehen: '+esc(p.u)+'">Zurückziehen</button></div>').join('')+'</div>';
- h+='<h2 class="gl sec">Deine Freunde</h2>'+(fr.length?'<div class="list">'+fr.map(p=>{const w=fxWeek(p.id,wk)||fxW0();return '<button class="li" data-fxp="'+esc(p.id)+'"><span class="grow"><span class="t"><b>'+esc(p.u)+'</b></span><br><span class="cap num">Diese Woche: '+w.done+' '+(w.done===1?'Einheit':'Einheiten')+' · '+w.pct+' % vom Plan</span></span>'+ic('r','chev')+'</button>'}).join('')+'</div>':'<p class="note" style="margin:0 16px">Noch keine Freunde. Frag nach dem Benutzernamen und schick eine Anfrage.</p>');
+ h+='<h2 class="gl sec">Deine Freunde</h2>'+(fr.length?'<div class="list">'+fr.map(p=>{const w=fxWeek(p.id,wk)||fxW0();return '<button class="li" data-fxp="'+esc(p.id)+'"><span class="grow"><span class="t"><b>'+esc(p.u)+'</b></span><br><span class="cap num">'+fxAkt(w)+'</span></span>'+ic('r','chev')+'</button>'}).join('')+'</div>':'<p class="note" style="margin:0 16px">Noch keine Freunde. Frag nach dem Benutzernamen und schick eine Anfrage.</p>');
  return h+'<p class="note" style="margin:24px 16px 0">'+FXINFO+'</p>'}
 function fxProfile(id){if(!FXD)return;const p=fxP(id);if(!p||(p.rel!=='me'&&p.rel!=='friend')){closeSheet();return}
  const me=p.rel==='me',wk=wkKey(0),w=fxWeek(id,wk)||fxW0(),nm=me?(AU.u||'Du'):p.u;
  const W8=[];for(let off=-7;off<=0;off++){const a=wkKey(off),x=fxWeek(id,a);W8.push({l:kwOf(pymd(a)),pct:x?x.pct:null})}
  const sh=me?fxMine().share:(FXD.shares.find(s=>s.u===id)||{}),prs=Array.isArray(sh.prs)?sh.prs:[],sks=Array.isArray(sh.skills)?sh.skills:[];
  const ses=fxSessions(id,ymd(addDays(new Date(),-20)));
- let h=sheetHead(esc(nm))+'<div data-fxprof="'+esc(id)+'"><div class="ds" style="--c:3"><div><span class="l">Einheiten</span><span class="v num">'+w.done+'</span></div><div><span class="l">Vom Plan</span><span class="v num">'+w.pct+'<small>%</small></span></div><div><span class="l">Minuten</span><span class="v num">'+de(w.min)+'</span></div></div>';
+ let h=sheetHead(esc(nm))+'<div data-fxprof="'+esc(id)+'"><div class="ds" style="--c:3"><div><span class="l">Einheiten</span><span class="v num">'+w.done+(w.plan?'<small>von '+w.plan+'</small>':'')+'</span></div><div><span class="l">Aktivität</span><span class="v num">'+w.pct+'<small>%</small></span></div><div><span class="l">Minuten</span><span class="v num">'+de(w.min)+'</span></div></div>';
  h+=me?(rxWho('w:'+wk)?'<div class="rxs fxpr">'+rxWho('w:'+wk)+'</div>':''):'<div class="rxs fxpr">'+rxBtn(id,'w:'+wk,'respekt',p.u)+rxBtn(id,'w:'+wk,'gas',p.u)+'</div>';
- h+='<div class="card sec"><div class="sh"><h2>Letzte 8 Wochen</h2></div><div class="bars" style="height:110px" role="img" aria-label="Anteil am Plan je Kalenderwoche: '+W8.map(x=>'KW '+x.l+' '+(x.pct==null?'keine Daten':x.pct+' Prozent')).join(', ')+'">'+W8.map(x=>'<div class="b"><i style="height:'+(x.pct||0)+'%"></i><span>'+x.l+'</span></div>').join('')+'</div><p class="note">Anteil am eigenen Plan je Kalenderwoche.</p></div>';
+ h+='<div class="card sec"><div class="sh"><h2>Letzte 8 Wochen</h2></div><div class="bars" style="height:110px" role="img" aria-label="Wochenaktivität je Kalenderwoche: '+W8.map(x=>'KW '+x.l+' '+(x.pct==null?'keine Daten':x.pct+' Prozent')).join(', ')+'">'+W8.map(x=>'<div class="b"><i style="height:'+(x.pct||0)+'%"></i><span>'+x.l+'</span></div>').join('')+'</div><p class="note">Wochenaktivität je Kalenderwoche: Einheiten außer Regeneration im Verhältnis zu den geplanten (höchstens 100 %).</p></div>';
  h+='<h2 class="gl sec">Letzte Einheiten</h2>'+(ses.length?'<div class="list">'+ses.slice(0,30).map(x=>{const t='s:'+x.id;return '<div class="li fxf">'+fxPt(x)+'<span class="grow"><span class="t">'+esc(x.k)+'</span><br><span class="cap num">'+fxDay(x.d)+(+x.dur?' · '+(+x.dur)+' Min':'')+(+x.rpe?' · Anstrengung '+(+x.rpe):'')+'</span>'+(me&&fxRx(id,t).length?'<br>'+rxWho(t):'')+'</span>'+(me?'':rxBtn(id,t,'respekt',p.u))+'</div>'}).join('')+'</div>':'<p class="note" style="margin:0 16px">In den letzten drei Wochen keine Einheit.</p>');
  if(prs.length)h+='<h2 class="gl sec">Rekorde</h2><div class="list">'+prs.slice(0,12).map(r=>'<div class="li"><span class="grow"><span class="t">'+esc(r.n)+'</span><br><span class="cap">'+(r.d?esc(fxDay(String(r.d))):'')+'</span></span><span class="muted num">'+de(+r.v||0)+' '+esc(r.u)+(+r.w?(r.kg?' mit '+de(+r.w,1)+' kg':' (+'+de(+r.w,1)+' kg)'):'')+'</span></div>').join('')+'</div>';
  const skv=sks.filter(s=>s&&(s.f||(+s.l||0)>0||!(SKILLS[s.id]&&SKILLS[s.id].adv)));
@@ -3288,7 +3414,9 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='fxQ')FXQ=t.val
  if(AUF.includes(t.id)||t.id==='pwN'){t.removeAttribute('aria-invalid');const er=$(t.id==='pwN'?'#pwErr':'#auErr');if(er)er.hidden=true}});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
  if(ds.aum){if(AUM!==ds.aum){AUM=ds.aum;AUX=null;authPaint();const b=$('[data-aum="'+AUM+'"]');try{b&&b.focus({preventScroll:true})}catch(_){}}return}
- if(t.id==='auFg'){dialog('<h2>Passwort vergessen?</h2><p class="muted">Frag die Person, die dir den Einladungscode gegeben hat: Sie setzt dir ein neues Passwort. Damit meldest du dich an und änderst es danach unter Einstellungen → Konto.</p>',null,'OK',0,{one:1});return}
+ if(t.id==='auFg'){dialog('<h2>Passwort vergessen?</h2><p class="muted">Schreib der Person, die die App betreibt und die Einladungscodes vergibt – nur sie kann dir im Verwaltungsbereich ein neues Passwort setzen. Damit meldest du dich an und änderst es danach unter Einstellungen → Konto.</p>',null,'OK',0,{one:1});return}
+ /* privacy page next to the app (review 12.12., decision B): dist/public/datenschutz.html, in the iOS app from the bundle; it links back to ./ */
+ if(t.id==='auPriv'||t.id==='sPriv'){location.href='datenschutz.html';return}
  if(!FX||!AU)return;
  if(ds.rxo){fxReact(ds.rxo,ds.rxt,ds.rxk);return}
  if(ds.fxp){fxProfile(ds.fxp);return}
@@ -3298,12 +3426,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   case 'fxRm':{const u=ds.fxu,n=fxName(u);dialog('<h2>'+esc(n)+' entfernen?</h2><p class="muted">Ihr seht dann nichts mehr voneinander, eure Reaktionen verschwinden mit. Wieder Freunde werdet ihr nur über eine neue Anfrage.</p>',()=>{closeSheet();fxDo('hd_unfriend',{p_user:u},n+' entfernt')},'Entfernen',1);break}
   case 'fxRetry':FXE='';render();fxPull(0);break;
   case 'sPw':pwSheet();break;
+  case 'sOutAll':dialog('<h2>Auf allen Geräten abmelden?</h2><p class="muted">Du wirst überall abgemeldet, auch hier – zum Beispiel, wenn jemand dein Passwort kennt. Ändere es danach. Dein Training bleibt auf diesem Gerät.</p>',auOutAll,'Abmelden',1);break;
   case 'sOut':dialog('<h2>Abmelden?</h2><p class="muted">Dein Training bleibt auf diesem Gerät. Zum Weitermachen meldest du dich wieder an.</p>',auOut,'Abmelden',1);break;
   case 'sDel':dialog('<h2>Konto löschen?</h2><p class="muted">Dein Konto, dein Benutzername, deine Freundschaften und alles, was Freunde von dir sehen, werden gelöscht. Dein Training auf diesem Gerät bleibt. Für ein neues Konto brauchst du einen neuen Einladungscode.</p>',async()=>{
    try{await rpc('hd_delete_me');try{localStorage.removeItem(FXK)}catch(e){}auClear();closeSheet();render();authOpen('Dein Konto ist gelöscht. Dein Training liegt weiter auf diesem Gerät.',1)}
    catch(x){if(x.code!=='lost')toast(x.code==='offline'?netT(x)+' – Konto nicht gelöscht':'Löschen ging nicht')}},'Konto löschen',1);break;
  }});
-addEventListener('online',()=>{if(FX&&AU){fxPushSoon(500);fxPull(60e3)}});
+addEventListener('online',()=>{if(FX)auoRun();if(FX&&AU){fxPushSoon(500);fxPull(60e3)}});
 
 const ROUTES={heute:'heute',training:'training',timer:'training',ernaehrung:'food',fortschritt:'progress',freunde:'friends',dna:'dna'};
 let cur='heute';
@@ -3371,7 +3500,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button,[data-go]');if(!t||t.closest('#player'))return;
  const ds=t.dataset;
  if(P&&ds.pjump!=null){closeSheet();goStep(+ds.pjump);return}
- if(P&&ds.pend!=null){closeSheet();P.mode='done';pRender();return}
+ if(P&&ds.pend!=null){closeSheet();pToDone();return}
  if(P&&ds.pes){const i=$('#peV');i.value=Math.max(0,Math.round(+i.value||0)+(+ds.pes));fClr(i);return}
  if(P&&PE&&t.id==='peOk'){const a=P.vals[PE.key]||[];if(PE.k>=a.length){closeSheet();return}const st=P.steps.find(x=>x.key===PE.key)||{},raw=String($('#peV').value).trim(),v=+raw,mx=st.type==='s'?3600:999;
   if(!/^\d+$/.test(raw)||v>mx){fErr('peErr',(st.type==='s'?'Sekunden':'Wiederholungen')+' bitte als ganze Zahl von 0 bis '+mx+' eintragen.','peV');return}
@@ -3453,6 +3582,8 @@ document.addEventListener('click',e=>{
   case 'hkNo':hkSkip();break;
   case 'sHk':(async()=>{HKGEN++;if(S.hk.on){S.hk.on=false;S.hk.q=[];save();hkPaint();return}
    try{await nat('health.auth');HKGEN++;S.hk.on=true;S.hk.last=0;save();hkPaint();await hkSync('manual')}catch(e){toast('Apple Health: '+String(e&&e.message||e).slice(0,120))}})();break;
+  case 'sBkPkg':S.bkPkg=!S.bkPkg;save();t.setAttribute('aria-checked',!!S.bkPkg);render();break;
+  case 'rvBody':t.setAttribute('aria-checked',t.getAttribute('aria-checked')!=='true');break;
   case 'sHkW':S.hk.wr=!S.hk.wr;if(!S.hk.wr)S.hk.q=[];save();t.setAttribute('aria-checked',S.hk.wr);break;
   case 'sHkNow':hkSync('manual');break;
   case 'rpGo':replanApply();break;
@@ -3472,8 +3603,9 @@ document.addEventListener('click',e=>{
   case 'swReset':sw={run:false,t0:0,acc:0,iv:(clearInterval(sw.iv),null)};render();break;
   case 'shop':shopList();break;
   case 'rcpAll':sheet(sheetHead('Rezepte')+srch('rq','Rezept oder Zutat suchen …','Rezept suchen')+'<div class="row" id="rfc" style="margin-top:8px">'+rfChips()+'</div><div id="rl" style="margin-top:10px">'+rcpAll('')+'</div>');break;
-  case 'rvCopy':(async()=>{const tx=reviewText();if(NAT){try{await nat('share.text',{text:tx});return}catch(e){}}if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:tx});return}catch(e){if(e&&e.name==='AbortError')return}}
-   try{await navigator.clipboard.writeText(tx);toast('Rückblick kopiert')}catch(e){sheet(sheetHead('Wochenrückblick')+'<textarea rows="8" readonly>'+esc(reviewText())+'</textarea>')}})();break;
+  case 'rvCopy':{const {w}=reviewData(),go=b=>rvShare(reviewText(b));
+   if(w.rhr==null&&w.bw==null&&!w.eat.n){go(false);break}
+   dialog('<h2>Rückblick teilen</h2><p class="muted">Der Text geht an die App, die du gleich auswählst. Ruhepuls, Gewicht und Ernährung bleiben draußen, außer du schaltest sie dazu.</p><button class="sw" id="rvBody" role="switch" aria-checked="false" style="margin-top:12px"><span>Ruhepuls, Gewicht und Ernährung mitschicken</span><i aria-hidden="true"></i></button>',()=>go(($('#rvBody')||{}).getAttribute&&$('#rvBody').getAttribute('aria-checked')==='true'),'Teilen');break}
   case 'csvExp':case 'csvExp2':exportCSV();break;
   case 'sOnb':openOnb();break;
   case 'sSport':openOnb('sport');break;
@@ -3518,13 +3650,14 @@ function boot2(){if(!S.onb)openOnb();else if(S.spAsk)openOnb('sport');else runOf
 if(FX){const fb=$('.tabs button[data-v="friends"]');fb.hidden=false;$('.tabs').classList.add('t5');if(AU)fxLoadCache()}
 render();
 if(FX&&!AU)authOpen();else boot2();
+if(FX)auoRun();
 if(FX&&AU){fxPushSoon(1500);fxPull(0)}
 /* back in the app: iOS drops the wake lock in the background, so take it again while a session or the interval timer runs;
    redraw when the day changed since the last render (Heute moves on after midnight) */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;
- if(P||(TM&&TM.s.run)){wake(true);acResume()}if(ymd()!==DAY0)render();if(P)pRender();pfix();hkSync();if(FX&&AU){fxPushSoon(500);fxPull(120e3)}});
+ if(P||(TM&&TM.s.run)){wake(true);acResume()}if(ymd()!==DAY0)render();if(P)pRender();pfix();hkSync();if(FX)auoRun();if(FX&&AU){fxPushSoon(500);fxPull(120e3)}});
 /* the iOS app also says when it comes back to the foreground (does not rely on visibilitychange in the web view) */
-document.addEventListener('hd-fg',()=>{if(ymd()!==DAY0)render();hkSync();if(FX&&AU){fxPushSoon(500);fxPull(120e3)}});
+document.addEventListener('hd-fg',()=>{if(ymd()!==DAY0)render();hkSync();if(FX)auoRun();if(FX&&AU){fxPushSoon(500);fxPull(120e3)}});
 /* iOS can refuse the lock right after the return (no user gesture yet, WebKit bug 255363): the next tap takes it again */
 ['pointerup','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(P||(TM&&TM.s.run)){if(!(wakeL&&!wakeL.released))wake(true);if(AC&&AC.state==='interrupted')ensureAudio();else acResume()}},{passive:true}));
 initCloud();
