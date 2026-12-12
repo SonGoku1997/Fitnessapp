@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1c1c1b">
@@ -37,34 +38,42 @@ hr{border:0;border-top:1px solid var(--line);margin:28px 0 8px}
 <p>Giancarlo betreibt Hybrid privat für Freunde, ohne Werbung und ohne Geld. Kontakt: am einfachsten persönlich, auf dem Weg, auf dem du deinen Einladungscode bekommen hast.</p>
 
 <h2>Was auf deinem Gerät bleibt</h2>
-<p>Training, Plan, Ruhepuls, Gewicht, Beschwerden, Ernährung, Notizen und ein DNA-Paket, falls du eins lädst, speichert die App nur auf deinem Gerät (im Speicher des Browsers bzw. der iPhone-App). Niemand sonst sieht sie, auch der Betreiber nicht. Eine Cloud-Sicherung gibt es nicht: Sicherungen machst du selbst als Datei (Einstellungen → Daten).</p>
+<p>Training, Plan, Ruhepuls, Gewicht, Beschwerden, Ernährung, Notizen und ein DNA-Paket, falls du eins lädst, speichert die App nur auf deinem Gerät (im Speicher des Browsers für diese Website bzw. in der iPhone-App). Niemand sonst sieht sie, auch der Betreiber nicht. Eine Cloud-Sicherung gibt es nicht: Sicherungen machst du selbst als Datei (Einstellungen → Daten).</p>
+<ul>
+<li><strong>Anmeldung:</strong> Damit du angemeldet bleibst, liegen auf dem Gerät auch die Zugangsschlüssel deiner Sitzung, deine E-Mail-Adresse und dein Benutzername. Beim Abmelden löscht die App sie. Ohne Netz merkt sie sich die Abmeldung und schickt sie an den Server, sobald du wieder online bist.</li>
+<li><strong>Freunde offline:</strong> Was deine Freunde mit dir teilen, hält die App höchstens 14 Tage zwischengespeichert, damit der Freunde-Tab auch ohne Netz geht. Beim Abmelden ist es sofort weg.</li>
+<li><strong>iPhone-App:</strong> Sie legt zusätzlich eine Kopie deines Stands in die Dateien-App (Auf meinem iPhone → Hybrid), geschützt, solange das iPhone nach dem Neustart noch nicht entsperrt wurde. Wie alle App-Daten kommt diese Kopie in dein iPhone-Backup, wenn du iCloud-Backup oder ein Backup am Computer nutzt.</li>
+</ul>
 
 <h2>Konto und Freunde (Supabase)</h2>
 <p>Für Konto und Freunde nutzt die App den Dienst Supabase (Supabase Inc.), Server-Region Frankfurt (EU). Dort liegen:</p>
 <ul>
 <li>deine E-Mail-Adresse, dein Benutzername und der Einladungscode, mit dem du dich registriert hast; das Passwort nur als Prüfwert, lesen kann es niemand,</li>
 <li>deine Freundschaften, Anfragen und Reaktionen („Respekt“, „Gib Gas“),</li>
-<li>sobald du mindestens einen Freund hast: deine Einheiten (Tag, Einheit, Dauer, Anstrengung), dein Wochenstand, Rekorde und Skill-Stufen.</li>
+<li>sobald du mindestens einen Freund hast: deine Einheiten der letzten 60 Tage (Tag, Einheit, Dauer, Anstrengung), dein Wochenstand, Rekorde und Skill-Stufen.</li>
 </ul>
-<p>Sehen können das nur du und deine bestätigten Freunde; das regeln Zugriffsregeln in der Datenbank. Giancarlo hat als Betreiber Zugang zum Verwaltungsbereich von Supabase und kann diese Daten dort technisch einsehen, zum Beispiel um dir ein neues Passwort zu setzen. Ruhepuls, Gewicht, Beschwerden, Ernährung, Notizen und DNA gehen nie zu Supabase.</p>
-<p>Grundlage ist, dass du die App nutzt und dich selbst dafür anmeldest (Art. 6 Abs. 1 lit. b DSGVO). Die Daten bleiben, bis du dein Konto löschst.</p>
+<p>Sehen können das nur du und deine bestätigten Freunde; das regeln Zugriffsregeln in der Datenbank. Giancarlo hat als Betreiber Zugang zum Verwaltungsbereich von Supabase und kann diese Daten dort technisch einsehen, zum Beispiel um dir ein neues Passwort zu setzen. Ruhepuls, Gewicht, Beschwerden, Ernährung, Notizen und DNA gehen nie zu Supabase. Supabase protokolliert außerdem technische Vorgänge wie Anmeldungen (mit IP-Adresse und Zeit) und löscht diese Protokolle nach eigenen Fristen.</p>
+<p>Supabase Inc. hat ihren Sitz in den USA. Die Daten liegen auf Servern in der genannten Region, ein Zugriff aus den USA ist aber nicht ausgeschlossen. Supabase sichert solche Übermittlungen nach eigenen Angaben mit den Standardvertragsklauseln der EU ab.</p>
+<p><strong>Grundlage:</strong> Konto, Benutzername, Freundschaften und Reaktionen brauchst du, um die Freunde-Funktion zu nutzen (Art. 6 Abs. 1 lit. b DSGVO). Einheiten und Anstrengung können etwas über deine Gesundheit verraten. Sie gehen deshalb erst hoch, wenn du selbst eine Freundschaft bestätigt hast – damit willigst du ausdrücklich ein, sie mit deinen Freunden zu teilen (Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO). Du kannst das jederzeit widerrufen: Entfernst du alle Freunde, sieht niemand mehr etwas davon; mit „Konto löschen“ verschwindet alles vom Server. Die Daten bleiben sonst, bis du dein Konto löschst.</p>
 
 <h2>Apple Health (nur iPhone-App)</h2>
-<p>Wenn du es erlaubst, liest die iPhone-App Ruhepuls, Gewicht und Trainings aus Apple Health. Einheiten nach Health schreiben kannst du in den Einstellungen einschalten (anfangs aus). Diese Werte bleiben auf deinem iPhone. Übernimmst du ein Training aus Health als Einheit, ist es danach eine normale Einheit und erscheint wie jede andere bei deinen Freunden.</p>
+<p>Wenn du es erlaubst, liest die iPhone-App Ruhepuls, Gewicht und Trainings aus Apple Health. Einheiten nach Health schreiben kannst du in den Einstellungen einschalten (anfangs aus). Diese Werte bleiben auf deinem iPhone. Übernimmst du ein Training aus Health als Einheit, ist es danach eine normale Einheit und erscheint wie jede andere bei deinen Freunden. Ruhepuls und Gewicht sehen Freunde nie.</p>
+<p>Was die App lesen und schreiben darf, änderst oder widerrufst du in der Health-App (Profil → Apps → Hybrid). Schaltest du den Abgleich aus, bleiben übernommene Werte in der App und Einträge der App in Health; dort löschst du sie in der Health-App.</p>
 
 <h2>Barcode-Suche (Open Food Facts)</h2>
-<p>Suchst oder scannst du einen Barcode, schickt die App diese Nummer an Open Food Facts (offene Lebensmittel-Datenbank, Frankreich), um die Nährwerte zu holen. Wie jede Website sieht der Dienst dabei deine IP-Adresse. Sonst geht nichts mit. Ohne Barcode findet keine Anfrage statt.</p>
+<p>Suchst oder scannst du einen Barcode, schickt die App diese Nummer an Open Food Facts (offene Lebensmittel-Datenbank, Frankreich), um die Nährwerte zu holen. Wie jede Website sieht der Dienst dabei deine IP-Adresse. Sonst geht nichts mit, auch nicht, von welcher Seite die Anfrage kommt. Ohne Barcode findet keine Anfrage statt.</p>
 
 <h2>Webseite (GitHub Pages)</h2>
-<p>Die Web-App liegt bei GitHub Pages (GitHub Inc., USA). Beim Aufruf verarbeitet GitHub die technisch nötigen Daten wie deine IP-Adresse, um die Seite auszuliefern, und speichert sie kurz in Server-Protokollen. Die iPhone-App bringt die Seite selbst mit. Die App setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und lädt keine Schriften oder Bilder von fremden Servern.</p>
+<p>Die Web-App liegt bei GitHub Pages (GitHub Inc., USA, gehört zu Microsoft). Beim Aufruf verarbeitet GitHub die technisch nötigen Daten wie deine IP-Adresse, um die Seite auszuliefern, und speichert sie kurz in Server-Protokollen. Übermittlungen in die USA sichert GitHub nach eigenen Angaben über das EU-US Data Privacy Framework und Standardvertragsklauseln ab. Die iPhone-App bringt die Seite selbst mit. Die App setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und lädt keine Schriften oder Bilder von fremden Servern.</p>
 
 <h2>Exporte</h2>
-<p>Sicherung, CSV-Export und Wochenrückblick entstehen auf deinem Gerät. Wohin du sie schickst, entscheidest du. Die Sicherung enthält das DNA-Paket nur, wenn du das in den Einstellungen einschaltest, der Wochenrückblick Ruhepuls, Gewicht und Ernährung nur, wenn du das beim Teilen auswählst.</p>
+<p>Sicherung, CSV-Export und Wochenrückblick entstehen auf deinem Gerät. Wohin du sie schickst, entscheidest du. Sie enthalten Gesundheitsdaten – gib sie nur bewusst weiter. Die Sicherung enthält das DNA-Paket nur, wenn du das in den Einstellungen einschaltest, der Wochenrückblick Ruhepuls, Gewicht und Ernährung nur, wenn du das beim Teilen auswählst.</p>
 
 <h2>Löschen</h2>
 <ul>
-<li>Einstellungen → Konto → „Konto löschen“ entfernt dein Konto und alles, was deine Freunde von dir sehen.</li>
-<li>Einstellungen → Daten → „Neu anfangen“ löscht alles auf diesem Gerät.</li>
+<li><strong>Einstellungen → Konto → „Konto löschen“</strong> (mit deinem aktuellen Passwort) entfernt dein Konto, deine Freundschaften, Reaktionen und alles, was deine Freunde von dir sehen, vom Server. Bei deinen Freunden verschwindet es beim nächsten Laden, spätestens nach 14 Tagen. Dein Training auf dem Gerät und gespeicherte Sicherungen bleiben.</li>
+<li><strong>Einstellungen → Daten → „Alles zurücksetzen“</strong> löscht Plan, Verlauf, Körperwerte, Ernährung, Einstellungen und eine offene Einheit auf diesem Gerät. Das DNA-Paket entfernst du getrennt mit „DNA-Paket entfernen“. Dein Konto bleibt.</li>
+<li><strong>Dateien, die du gespeichert oder geteilt hast</strong> (Sicherung, CSV, Wochenrückblick), löscht die App nicht. Die löschst du dort, wo du sie abgelegt hast.</li>
 <li>Einen Freund kannst du jederzeit entfernen; danach sieht er nichts mehr von dir.</li>
 </ul>
 

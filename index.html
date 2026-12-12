@@ -6,6 +6,7 @@
 <title>Hybrid</title>
 <meta name="claude:search" content="Persönliche Trainings- und Ernährungs-App für Hybridsport: Calisthenics, Krafttraining, Kampfsport und Fußball – beim ersten Öffnen wählst du deine Sportarten, daraus entsteht der Wochenplan. Geführte Einheiten mit animierten Übungen, kurzer Beschwerden-Abfrage vor dem Start, Satz- und Pausentimer, Skill-Stufen zum Freischalten (Handstand, Planche, Front Lever, Back Lever, Human Flag …), Rundentimer unter Training, Wochenrückblick mit CSV-Export, Protein- und Wasserziel (Kalorien optional), Sicherung als Datei und ein optionales DNA-Paket mit Hinweisen aus dem Gentest, 28-Tage-Menüplan und Rezepten. Design „Street-Workout + Raster“ (Betonwand, Kreide, Schablonenschrift, Rasterpunkte) nach Apples Human Interface Guidelines: Dynamic Type, gruppierte Listen, Tab-Leiste, Sheets, hell und dunkel; der Wochenplan lässt sich pro Tag und pro Woche frei anpassen.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://immscoteuixqgcsrntxh.supabase.co https://world.openfoodfacts.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <style id="fb">html{display:none!important}</style>
 <script>if(window.self===window.top){var fb=document.getElementById('fb');fb.parentNode.removeChild(fb)}else{try{window.top.location=window.self.location.href}catch(e){}}</script>
 <meta name="robots" content="noindex, nofollow">
@@ -617,7 +618,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 @media (prefers-reduced-transparency:reduce){.dlg .pan{background:var(--scell);-webkit-backdrop-filter:none;backdrop-filter:none}}
 .dlg .pan .msg{padding:20px 16px 18px}
 .dlg .pan h2{font-family:var(--cond);font-size:var(--fs-xl);font-weight:800;letter-spacing:.01em;line-height:1.1;margin-bottom:6px}
-.dlg .pan .msg p{font-size:var(--fs-sm);color:var(--ink)}
+.dlg .pan .msg p{font-size:var(--fs-sm);color:var(--ink)}.dlg .pan .msg p+p{margin-top:8px}
 .dlg .acts{display:grid;grid-template-columns:1fr 1fr;box-shadow:inset 0 .5px 0 var(--line)}
 .dlg .acts button{min-height:44px;border:0;background:none;color:var(--acct);font-size:var(--fs-md);padding:10px 8px}
 .dlg .acts button+button{box-shadow:inset .5px 0 0 var(--line);font-weight:600}
@@ -1022,7 +1023,8 @@ const ANIM={
 const EXAN={jog:'run',sprintbuild:'run',rope:'hop',joints:'armcircle',wrist:'quadrock',scappull:'scappull',scappush:'scappush',pullapart:'pullapart',hollow:'hollow',bike:'bike',legswing:'legswing',glutebr:'glutebr',pogo:'hop',shadow:'punch',neckmob:'neck',pullup:'pullup',flrow:'flrow',ringrow:'ringrow',hlr:'hlr',deadhang:'hang',extrot:'pullapart',dip:'dip',ppp:'ppp',wristpu:'quadrock',facepull:'facepull',skater:'skater',boxjump:'boxjump',bss:'bss',slrdl:'slrdl',nordic:'nordic',copen:'copen',calf:'calf',tib:'tib',pallof:'pallof',neck:'neck',bridge:'wheel',rocks:'hollowrock',pancake:'pancake',squathold:'squathold',zone2:'bike',rounds:'punch',latstretch:'latstretch',calfroll:'calfroll',hipflex:'hipflex',wriststretch:'quadrock',catcow:'catcow',wgs:'wgs',hang:'hang',easy:'bike',warmsets:'stand',gsquat:'bbsquat',grdl:'dlrdl',glunge:'lunge',ghipthrust:'glutebr',glegcurl:'legcurl',gcalf:'calf',gbench:'bench',gincline:'bench',grow:'dbrow',glat:'latpull',gcrow:'dbrow',gohp:'ohp',glatraise:'latraise',gfacepull:'facepull',gcurl:'curl',gtri:'tricep'};
 const SKAN={handstand:['pikebox','hswall','hstaps','kickup','hswall','hsfree','hsfree'],hspu:['pikepu','hspubox','hspuwall','hspuwall','hspuwall','hspuwall','hspufree'],planche:['plean','frog','tuckpl','advtuckpl','fullpl','fullpl'],frontlever:['scappull','tuckfl','advtuckfl','onelegfl','fullfl','fullfl','oatuckfl','oafl','oafl'],muscleup:['pullup','pullup','highpull','dip','mu','mu','mu'],lsit:['tucksit','onelegl','lsit','lsit','vsit','vsitfull','vsitfull'],pistol:['boxpistol','pistol','pistol','pistol','pistol'],backlever:['germanhang','skincat','tuckbl','advtuckbl','onelegbl','fullbl','fullbl'],humanflag:['sideplank','vflag','tuckflag','flag','flag','flag'],press:['pikecomp','strlean','press','pressbox','press','press'],impdip:['dip','impfore','impdip','impdip','impdip'],ringmu:['ringhang','ringrow','ringdip','ringpull','ringtrans','ringmu','ringmu'],oapu:['archerpu','typewriter','oaassist','oapu','oapu'],hefesto:['korsup','kordip','hefesto','hefesto','hefesto'],swing360:['swing','regrab','swing360','swing360','swing360'],tornado:['swing','handswitch','tornado','tornado','tornado','tornado'],vault180:['vaultprep','vault1','vault1','vault180','vault180']};
 const anBox=(id,cls)=>id&&ANIM[id]?'<div class="anv'+(cls?' '+cls:'')+'">'+animSvg(id)+'</div>':'';
-const anThumb=id=>'<span class="pt n">'+(id&&ANIM[id]?animSvg(id,{still:1}).replace('viewBox="0 0 120 100"','viewBox="9 0 102 100"'):'')+'</span>';
+/* without a figure (e.g. 90/90 hip switch) the tile shows a neutral symbol instead of staying empty (review 12.12.) */
+const anThumb=id=>'<span class="pt n">'+(id&&ANIM[id]?animSvg(id,{still:1}).replace('viewBox="0 0 120 100"','viewBox="9 0 102 100"'):art('wave'))+'</span>';
 /* programme families: colour code of the week timetable */
 const FAM={pull:'zug',push:'druck',legs:'beine',skillflow:'skill',skillshort:'skill',califull:'skill',gyma:'kraft',gymb:'kraft',gymo:'kraft',gymu:'kraft',muaythai:'thai',football:'fuss',engine:'thai',bjj:'thai',base:'erh',recovery:'erh'};
 const FAMN={zug:'Zug',druck:'Druck',beine:'Beine',skill:'Skills',kraft:'Kraft',thai:'Thai',fuss:'Fußball',erh:'Erholung'};
@@ -1547,7 +1549,8 @@ function hkAgo(){if(HKERR)return 'Fehler: '+HKERR;const t=S.hk.last;if(!t)return
  return m<2?'gerade eben':m<60?'vor '+m+' Min':ymd(d)===ymd()?'heute, '+pad(d.getHours())+':'+pad(d.getMinutes())+' Uhr':dayDiff(d,new Date())===1?'gestern':'vor '+dayDiff(d,new Date())+' Tagen'}
 function hkSetIn(){const H=S.hk;return '<h2 class="gl sec">Apple Health</h2><div class="list"><div class="li"><button class="sw" id="sHk" role="switch" aria-checked="'+!!H.on+'"><span>Mit Health abgleichen</span><i aria-hidden="true"></i></button></div>'+
  (H.on?'<div class="li"><button class="sw" id="sHkW" role="switch" aria-checked="'+!!H.wr+'"><span>Einheiten in Health eintragen</span><i aria-hidden="true"></i></button></div><div class="li"><span class="grow">Zuletzt abgeglichen</span><span class="muted" id="sHkT">'+esc(hkAgo())+'</span></div><button class="li lnk" id="sHkNow">Jetzt abgleichen</button>':'')+'</div>'+
- '<p class="note" style="margin:6px 16px 0">Liest Ruhepuls, Gewicht und die Trainings deiner Apple Watch. Was du selbst in der App einträgst, geht vor. Einheiten aus der App kommen 30 Minuten nach dem Ende nach Health, aber nur, wenn dort für diese Zeit noch kein Training steht – etwa weil du die Watch vergessen hast. Was die App darf, stellst du in der Health-App unter deinem Profil bei „Apps“ ein.</p>'}
+ '<p class="note" style="margin:6px 16px 0">Liest Ruhepuls, Gewicht und die Trainings deiner Apple Watch. Was du selbst in der App einträgst, geht vor. Einheiten aus der App kommen 30 Minuten nach dem Ende nach Health, aber nur, wenn dort für diese Zeit noch kein Training steht – etwa weil du die Watch vergessen hast.</p>'+
+ '<p class="note" style="margin:6px 16px 0">Ruhepuls und Gewicht sehen Freunde nie; ein übernommenes Watch-Training zählt wie eine selbst eingetragene Einheit. Löschst du eine Einheit in der App, nimmt die App ihren Eintrag in Health mit zurück. Schaltest du den Abgleich aus, bleiben übernommene Werte in der App und Einträge der App in Health – dort löschst du sie in der Health-App. Was die App lesen und schreiben darf, stellst du in der Health-App unter deinem Profil bei „Apps“ ein.</p>'}
 const hkSet=()=>NAT?'<div id="sHkBox">'+hkSetIn()+'</div>':'';
 function hkPaint(){const b=$('#sHkBox');if(!b)return;const f=document.activeElement&&document.activeElement.id;b.innerHTML=hkSetIn();if(f&&b.querySelector('#'+f))b.querySelector('#'+f).focus({preventScroll:true})}
 /* suggestion: a watch workout as a session of the plan (info slot on Heute → sheet with RPE) */
@@ -1767,7 +1770,7 @@ function suggest(st){
  return v;
 }
 const tgtText=st=>{if(st.type==='s'||st.type==='chks'||st.type==='timer')return st.v>=120?Math.round(st.v/60)+' Min':st.v+' s';if(st.type==='r'||st.type==='chk')return st.rtxt?st.rtxt+(st.unit?' '+st.unit:''):(st.v?st.v+' Wdh':'');return ''};
-const setsText=st=>{if(st.type==='club')return'Dauer & Belastung eintragen';if(st.type==='rounds')return st.rounds+' × '+mmss(st.work)+' / '+mmss(st.restR);const t=tgtText(st);return(st.sets>1?st.sets+' × ':'')+t+(st.uni?' /Seite':'')};
+const setsText=st=>{if(st.type==='club')return'Dauer und Notiz eintragen';if(st.type==='rounds')return st.rounds+' × '+mmss(st.work)+' / '+mmss(st.restR);const t=tgtText(st);return(st.sets>1?st.sets+' × ':'')+t+(st.uni?' /Seite':'')};
 
 /* ================= food logic ================= */
 const menuIdx=(d=new Date())=>((dayDiff(pymd(S.profile.start),d)%28)+28)%28;
@@ -2132,7 +2135,9 @@ function vTimer(){
 }
 function tmPaint(api){const root=(api&&api===PR)?$('#player'):$('#v-training');if(!root||!api)return;const q=x=>root.querySelector(x);const box=q('#tmBox');if(!box)return;const s=api.s;box.className='tmr'+(s.phase==='work'?' work':s.phase==='rest'?' rest':'');
  q('#tmPh').textContent=phaseName(s)+(s.phase==='work'?' '+s.round+'/'+api.cfg.rounds:'');q('#tmT').innerHTML=TN(mmss(api.left()));
- q('#tmR').textContent=s.phase==='done'?'Stark – alle Runden geschafft':(api.cfg.rounds+' Runden · '+mmss(api.cfg.work)+' / '+mmss(api.cfg.rest));const g=q('#tmGo');if(g)g.textContent=s.run?'Pause':(s.phase==='ready'?'Start':s.phase==='done'?'Nochmal':'Fortsetzen')}
+ q('#tmR').textContent=s.phase==='done'?'Stark – alle Runden geschafft':(api.cfg.rounds+' Runden · '+mmss(api.cfg.work)+' / '+mmss(api.cfg.rest));const g=q('#tmGo');if(g)g.textContent=s.run?'Pause':(s.phase==='ready'?'Start':s.phase==='done'?'Nochmal':'Fortsetzen');
+ /* nothing to skip before the start and after the end (review 12.12.) */
+ const k=q('#tmSkip');if(k)k.disabled=s.phase==='ready'||s.phase==='done'}
 function tmNew(){if(TM)TM.stop();TM=makeRounds({rounds:+TMcfg.r||1,work:+TMcfg.w||1,rest:+TMcfg.p||0,prep:+TMcfg.prep||0},tmPaint,()=>wake(false));tmHint()}
 /* settings of the round timer (review 11.12., B02): only whole numbers in range count; a running timer keeps going and the new values
    apply from „Reset“ (hint #tmCfgN); leaving a field with a wrong value brings back the last good one */
@@ -2618,7 +2623,7 @@ function vDna(){
    '<p class="note" style="margin:6px 16px 0">'+(PKIN?'In dieser Fassung eingebaut. Für deine eigene Web-App auf dem iPhone: exportieren und dort einmal laden.':PK?'Liegt nur auf diesem Gerät und wird nirgends hochgeladen.':'Eine Datei mit deinen Ergebnissen aus dem Gentest, deinem Menüplan und den Rezepten. Sie bleibt auf diesem Gerät. Ohne Paket plant die App mit allgemeinen Empfehlungen.')+'</p>';
   h+=hkSet();
   h+='<h2 class="gl sec">Daten</h2><div class="list"><div class="li"><span class="grow">Speicherort</span><span class="muted" id="sync">'+esc(SYNC)+'</span></div><div class="li"><span class="grow">Letzte Sicherung</span><span class="muted" id="sBk">'+esc(bkAgo())+'</span></div>'+(PK?'<div class="li"><button class="sw" id="sBkPkg" role="switch" aria-checked="'+!!S.bkPkg+'"><span>DNA-Paket in die Sicherung</span><i aria-hidden="true"></i></button></div>':'')+'<button class="li lnk" id="bkSave">Sicherung speichern</button><button class="li lnk" id="bkLoad">Sicherung laden</button><button class="li lnk" id="csvExp2">Training als CSV exportieren</button></div>'+
-   '<p class="note" style="margin:6px 16px 0">Deine Daten liegen '+(dbRef?'in deinem privaten Cloud-Speicher dieser App und ':'')+'auf diesem Gerät. Die Sicherung ist eine Datei mit Plan, Verlauf, Einstellungen, Körperwerten und Ernährung'+(PK?(S.bkPkg?' und dem DNA-Paket':' – das DNA-Paket nur mit dem Schalter, du hast es ja als eigene Datei'):'')+(NAT?'. Die App legt zusätzlich nach jeder Änderung eine Kopie in die Dateien-App (Auf meinem iPhone → Hybrid). Die liegt aber auf demselben iPhone: Speichere die Sicherung ab und zu in iCloud oder auf einem anderen Gerät':window.claude?'':'. Speichere sie ab und zu in „Dateien“ oder iCloud: Die Web-App hat sonst keine zweite Kopie')+'.</p>'+
+   '<p class="note" style="margin:6px 16px 0">Deine Daten liegen '+(dbRef?'in deinem privaten Cloud-Speicher dieser App und ':'')+'auf diesem Gerät. Die Sicherung ist eine Datei mit Plan, Verlauf, Einstellungen, Körperwerten und Ernährung'+(PK?(S.bkPkg?' und dem DNA-Paket':' – das DNA-Paket nur mit dem Schalter, du hast es ja als eigene Datei'):'')+'. Sicherung und CSV enthalten Gesundheitsdaten: Gib sie nur bewusst weiter'+(NAT?'. Die App legt zusätzlich nach jeder Änderung eine Kopie in die Dateien-App (Auf meinem iPhone → Hybrid). Die liegt aber auf demselben iPhone: Speichere die Sicherung ab und zu in iCloud oder auf einem anderen Gerät':window.claude?'':'. Speichere sie ab und zu in „Dateien“ oder iCloud: Die Web-App hat sonst keine zweite Kopie')+'.</p>'+
    '<div class="list" style="margin-top:24px"><button class="li lnk dst" id="rst">Alles zurücksetzen</button></div>';
  }
  return h;
@@ -2862,9 +2867,17 @@ function runResume(q){if(q.trun&&q.tend)q.tleft=Math.max(0,(q.tend-Date.now())/1
  P=Object.assign(q,{mode:['rest','hold','prep'].includes(q.mode)?'idle':q.mode,done:q.done||{},trun:false,cur:null,day:q.day||ymd(new Date(q.t0||Date.now()))});
  /* a draft from before 11.12. has one weight per exercise (P.w): one per set from here on, so editing, deleting and undo keep each pair */
  P.steps.forEach(st=>{if(st&&st.w&&(P.vals[st.key]||[]).length&&!(P.ws&&Array.isArray(P.ws[st.key]))){P.ws=P.ws||{};P.ws[st.key]=pWs(st.key)}});
- /* before 12.12. the summary kept its own duration (P.dur) next to the club one: the one in the summary field is what got saved */
- if(P.club&&SESS[P.sid]&&SESS[P.sid].kind==='club'&&P.dur!=null&&P.club.raw==null){P.club.raw=String(P.dur);if(durOk(P.dur))P.club.dur=+P.dur}
- closeSheet();ensureAudio();wake(true);pOpen()}
+ /* before 12.12. the summary kept its own duration (P.dur) next to the club one. Only the summary one typed: take it (that is what
+    got saved). Two different valid ones (club form filled in, summary changed later): ask, never pick one silently (review 12.12.,
+    V-02). Escape leaves the draft as it is: the summary then shows the club value, and the next resume asks again. */
+ let ask=null;
+ if(P.club&&SESS[P.sid]&&SESS[P.sid].kind==='club'&&P.dur!=null&&P.club.raw==null){const a=+P.club.dur,b=String(P.dur).trim();
+  if(durOk(a)&&durOk(b)&&a!==+b&&(P.club.t1||P.club.ed||a!==SESS[P.sid].dur))ask=[a,+b];
+  else{P.club.raw=String(P.dur);if(durOk(P.dur))P.club.dur=+P.dur}}
+ closeSheet();ensureAudio();wake(true);pOpen();
+ if(ask){const pick=v=>{if(!P||!P.club)return;P.club.raw=String(v);P.club.dur=v;P.club.ed=1;delete P.dur;pRender()};
+  dialog('<h2>Welche Dauer stimmt?</h2><p class="muted">In dieser Einheit stehen zwei Dauern: '+ask[0]+' Min beim Vereinstraining und '+ask[1]+' Min im Abschluss. Gespeichert wird nur eine.</p>',
+   ()=>pick(ask[0]),ask[0]+' Min',0,{no:ask[1]+' Min',onNo:()=>pick(ask[1]),focusOk:1})}}
 /* complaint check before training (Nutzer 08.12.: „die App soll vor dem Training kurz fragen, ob man Beschwerden hat“).
    „Keine“ starts at once. „Leicht“: hints, no progression in this session. „Deutlich“: recommends recovery instead, with a medical note.
    The answer is saved with the session (lg.pain = {l:1|2, r:[regions]}) and shows up in Fortschritt. */
@@ -2887,7 +2900,7 @@ function painSheet(){const s=SESS[PC.sid],club=s.kind==='club',open=!$('#sheet')
    fo.map(id=>{const on=PC.fk.includes(id);return '<button class="chip'+(on?' on':'')+'" data-pfk="'+id+'" aria-pressed="'+on+'"'+(!on&&full?' disabled':'')+'>'+esc(SKILLS[id].n)+'</button>'}).join('')+'</div>'+
    (full?'<p class="cap" style="margin:8px 0 0">Höchstens '+FOKMAX+' – tippe einen an, um ihn herauszunehmen.</p>':'')+'<div style="height:22px"></div>'}
  h+='<p class="lead" style="margin:0 0 12px">Hast du heute Beschwerden?</p><div class="list" role="group" aria-label="Beschwerden">'+
-  [[0,'Keine','Alles gut, los geht’s'],[1,'Leicht','Zieht oder ist spürbar, tut bei Bewegung aber nicht weh'],[2,'Deutlich','Schmerz bei Bewegung oder Belastung']].map(([v,n,c])=>'<button class="li'+(PC.l===v&&v?' sel':'')+'" data-pain="'+v+'"'+(v?' aria-pressed="'+(PC.l===v)+'"':'')+'><span class="grow"><span class="t">'+n+'</span><br><span class="cap">'+c+'</span></span>'+(v?ck(PC.l===v):ic('r','chev'))+'</button>').join('')+'</div>';
+  [[0,'Keine – los geht’s','Alles gut, das Training startet direkt'],[1,'Leicht','Zieht oder ist spürbar, tut bei Bewegung aber nicht weh'],[2,'Deutlich','Schmerz bei Bewegung oder Belastung']].map(([v,n,c])=>'<button class="li'+(PC.l===v&&v?' sel':'')+'" data-pain="'+v+'"'+(v?' aria-pressed="'+(PC.l===v)+'"':'')+'><span class="grow"><span class="t">'+n+'</span><br><span class="cap">'+c+'</span></span>'+(v?ck(PC.l===v):ic('r','chev'))+'</button>').join('')+'</div>';
  if(PC.l>0){
   h+='<p class="olab" style="margin-top:16px">Wo? (optional)</p><div class="row">'+PAINR.map(([k,n])=>'<button class="chip'+(PC.r.includes(k)?' on':'')+'" data-painr="'+k+'" aria-pressed="'+PC.r.includes(k)+'">'+n+'</button>').join('')+'</div>';
   const soft=PC.r.some(r=>r!=='ruecken'&&r!=='sonst');
@@ -3102,15 +3115,18 @@ class SBErr extends Error{constructor(m,st,code){super(m);this.st=st||0;this.cod
 /* time limit (review 11.12.): a request that hangs (bad network) ends after SBTO like one without network – code 'offline' (session stays),
    message 'timeout', so the texts say „Zeitüberschreitung“ instead of „Keine Verbindung“ (netT, second review 11.12.) */
 const netT=x=>x&&x.message==='timeout'?'Zeitüberschreitung – der Server antwortet nicht':'Keine Verbindung';
-const SBTO=15e3;
+/* requests with the session's token (SBAC): logging out (auClear) cancels them, so nothing of the old session lands or goes out
+   afterwards (review 12.12.); they end as 'lost' like any answer of an older session. keep:1 = pending logouts, they must finish. */
+const SBTO=15e3,SBAC=new Set();
 async function sbFetch(path,o={}){
  const h={apikey:SBC.key,'Content-Type':'application/json'};if(o.tok)h.Authorization='Bearer '+o.tok;
- const ac=typeof AbortController==='function'?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),SBTO):null;
+ const ac=typeof AbortController==='function'?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),SBTO):null;if(ac&&o.tok&&!o.keep)SBAC.add(ac);
+ const cut=()=>ac&&ac.lost?new SBErr('lost',401,'lost'):new SBErr('timeout',0,'offline');
  let r,tx;try{
   try{r=await fetch(SBC.url.replace(/\/+$/,'')+path,{method:o.method||'POST',headers:h,body:o.body!==undefined?JSON.stringify(o.body):undefined,cache:'no-store',signal:ac?ac.signal:undefined})}
-  catch(e){throw new SBErr(ac&&ac.signal.aborted?'timeout':'offline',0,'offline')}
-  tx=await r.text().catch(()=>'');if(ac&&ac.signal.aborted)throw new SBErr('timeout',0,'offline')}
- finally{clearTimeout(tm)}
+  catch(e){throw ac&&ac.signal.aborted?cut():new SBErr('offline',0,'offline')}
+  tx=await r.text().catch(()=>'');if(ac&&ac.signal.aborted)throw cut()}
+ finally{clearTimeout(tm);if(ac)SBAC.delete(ac)}
  let d=null;try{d=tx?JSON.parse(tx):null}catch(e){d=tx}
  if(!r.ok){const ob=d&&typeof d==='object';throw new SBErr(String((ob&&(d.msg||d.message||d.error_description||d.error))||'HTTP '+r.status),r.status,ob?(d.error_code||d.code||d.error||''):'')}
  return d}
@@ -3140,7 +3156,7 @@ const normCode=c=>{const s=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const normName=n=>String(n||'').trim().toLowerCase();
 const NAMERX=/^[a-z0-9_.]{3,20}$/;
 const FXINFO='Freunde sehen deine Einheiten (Tag, Einheit, Dauer, Anstrengung) – auch die aus Apple Health übernommenen –, deinen Wochenstand, Rekorde und Skill-Stufen. Hochgeladen wird erst, wenn du einen Freund hast. Ruhepuls, Gewicht, Beschwerden, Ernährung, Notizen und DNA bleiben auf diesem Gerät.';
-function auClear(){AUG++;AUR=null;FXL=null;AU=null;auSave();FXD=null;FXT=0;FXA=0;FXCT=0;FXE='';FXMSG=null;try{localStorage.removeItem(FXC)}catch(e){}clearTimeout(FXPT)}
+function auClear(){AUG++;for(const a of SBAC){a.lost=1;a.abort()}SBAC.clear();AUR=null;FXL=null;AU=null;auSave();FXD=null;FXT=0;FXA=0;FXCT=0;FXE='';FXMSG=null;try{localStorage.removeItem(FXC)}catch(e){}clearTimeout(FXPT)}
 /* session gone (refresh refused, account deleted elsewhere): local training stays, the login screen comes back */
 function auLost(msg){if(!AU)return;auClear();closeSheet();const g=$('#dlg');if(!g.hidden){if(g.classList.contains('onb')){g.hidden=true;g.classList.remove('onb')}else dlgClose()}render();authOpen(msg)}
 
@@ -3222,11 +3238,11 @@ const auoGet=()=>{try{const a=JSON.parse(localStorage.getItem(AUO)||'[]',JSAFE);
 const auoSet=a=>{try{a.length?localStorage.setItem(AUO,JSON.stringify(a.slice(-5))):localStorage.removeItem(AUO)}catch(e){}};
 /* one session: true = server confirmed or the session is gone, false = try again later (o carries new tokens after a refresh) */
 async function auoOne(o){const soft=e=>e.code==='offline'||e.st>=500||e.st===429;
- if(o.at&&o.exp>Date.now()/1000+30){try{await sbFetch('/auth/v1/logout?scope=local',{tok:o.at});return true}catch(e){if(soft(e))return false}}
+ if(o.at&&o.exp>Date.now()/1000+30){try{await sbFetch('/auth/v1/logout?scope=local',{tok:o.at,keep:1});return true}catch(e){if(soft(e))return false}}
  let d;try{d=await sbFetch('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:o.rt}})}catch(e){return !soft(e)}
  if(!d||!d.access_token)return true;
  o.at=d.access_token;o.rt=d.refresh_token||o.rt;o.exp=Math.floor(Date.now()/1000)+(+d.expires_in||3600);
- try{await sbFetch('/auth/v1/logout?scope=local',{tok:o.at});return true}catch(e){return !soft(e)}}
+ try{await sbFetch('/auth/v1/logout?scope=local',{tok:o.at,keep:1});return true}catch(e){return !soft(e)}}
 /* sends every waiting logout once (x = the one just made: sent even when storage is full, and after a run already under way);
    resolves to the keys still waiting */
 function auoRun(x){if(!FX)return Promise.resolve([]);if(AUOB)return x?AUOB.then(()=>auoRun(x)):AUOB;
@@ -3244,13 +3260,43 @@ function auOut(){if(!AU)return;const o={k:Date.now().toString(36)+Math.random().
 async function auOutAll(){if(!AU)return;try{await sbAuth('/auth/v1/logout?scope=global',{})}
  catch(x){if(x.code!=='lost')toast(x.code==='offline'?netT(x)+' – nicht abgemeldet. Versuch es gleich noch mal.':'Abmelden ging nicht ('+String(x.message).slice(0,80)+')');return}
  auClear();closeSheet();render();authOpen('Auf allen Geräten abgemeldet. Sitzungen auf anderen Geräten enden spätestens nach einer Stunde.',1)}
-function pwSheet(){sheet(sheetHead('Passwort ändern')+'<form id="pwF" novalidate><input type="email" autocomplete="username" value="'+esc(AU.email)+'" hidden><label class="f">Neues Passwort<input type="password" id="pwN" autocomplete="new-password" aria-describedby="pwH"></label><p class="note" id="pwH">Mindestens 8 Zeichen.</p><p class="note warn" id="pwErr" role="alert" hidden></p><button class="btn full" type="submit" id="pwOk" style="margin-top:14px">Speichern</button></form>')}
-async function pwSave(){const i=$('#pwN'),b=$('#pwOk');if(!i||b.disabled)return;const p=i.value,er=t=>{const e=$('#pwErr');e.textContent=t;e.hidden=false;i.setAttribute('aria-invalid','true');try{i.focus()}catch(_){}};
- if(p.length<8)return er('Das Passwort braucht mindestens 8 Zeichen.');
+/* current password first (review 12.12.): whoever holds an unlocked phone can neither change the password nor delete the account.
+   Checked with a separate sign-in; its session is signed out right away (without an answer the pending logout AUO takes it over). */
+async function auCheck(pw){if(!AU||!AU.email)throw new SBErr('Nicht angemeldet',401,'noauth');const g=AUG;let d;
+ try{d=await sbFetch('/auth/v1/token?grant_type=password',{body:{email:AU.email,password:pw}})}
+ catch(e){if(AUG!==g)throw new SBErr('lost',401,'lost');if(e.code==='invalid_credentials'||e.code==='invalid_grant'||/invalid login/i.test(String(e.message)))throw new SBErr('Das aktuelle Passwort stimmt nicht.',400,'badpw');throw e}
+ if(d&&d.access_token){const o={k:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:d.access_token,rt:String(d.refresh_token||''),exp:Math.floor(Date.now()/1000)+(+d.expires_in||3600)};
+  try{await sbFetch('/auth/v1/logout?scope=local',{tok:o.at,keep:1})}catch(e){if(o.rt&&(e.code==='offline'||e.st>=500||e.st===429)){auoSet(auoGet().concat([o]));auoRun()}}}
+ if(AUG!==g||!AU)throw new SBErr('lost',401,'lost')}
+const auChkMsg=x=>x.code==='badpw'?x.message:x.st===429||/rate.?limit/i.test(x.code)?'Zu viele Versuche. Warte ein paar Minuten und probiere es dann noch mal.':'';
+/* a message under the form, the field concerned framed red until you type in it again */
+function fmErr(eid,f,t){const e=$('#'+eid);if(e){e.textContent=t;e.hidden=false}const fm=f&&f.form;if(fm)fm.querySelectorAll('input[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
+ if(f){f.setAttribute('aria-invalid','true');f.dataset.fe='';try{f.focus()}catch(_){}}}
+function pwSheet(){sheet(sheetHead('Passwort ändern')+'<form id="pwF" novalidate><input type="email" autocomplete="username" value="'+esc(AU.email)+'" hidden>'+
+ '<label class="f">Aktuelles Passwort<input type="password" id="pwO" autocomplete="current-password"></label>'+
+ '<label class="f">Neues Passwort<input type="password" id="pwN" autocomplete="new-password" aria-describedby="pwH"></label><p class="note" id="pwH">Mindestens 8 Zeichen.</p><p class="note warn" id="pwErr" role="alert" hidden></p><button class="btn full" type="submit" id="pwOk" style="margin-top:14px">Speichern</button></form>')}
+async function pwSave(){const o=$('#pwO'),i=$('#pwN'),b=$('#pwOk');if(!o||!i||b.disabled)return;const cur=o.value,p=i.value,er=(t,f)=>fmErr('pwErr',f,t);
+ if(!cur)return er('Bitte gib zuerst dein aktuelles Passwort ein.',o);
+ if(p.length<8)return er('Das neue Passwort braucht mindestens 8 Zeichen.',i);
+ if(p===cur)return er('Das ist schon dein Passwort.',i);
  b.disabled=true;
+ try{await auCheck(cur)}
+ catch(x){if(b.isConnected)b.disabled=false;if(x.code!=='lost')er(auChkMsg(x)||(x.code==='offline'?netT(x)+'. Versuch es gleich noch mal.':'Das ging nicht ('+String(x.message).slice(0,80)+').'),o);return}
  try{await sbAuth('/auth/v1/user',{method:'PUT',body:{password:p}});closeSheet();toast('Passwort geändert')}
- catch(x){if(x.code!=='lost')er(x.code==='offline'?netT(x)+'. Versuche es gleich noch mal.':x.code==='same_password'?'Das ist schon dein Passwort.':x.code==='weak_password'?'Das Passwort ist zu schwach.':'Das ging nicht ('+String(x.message).slice(0,80)+').')}
+ catch(x){if(x.code!=='lost')er(x.code==='offline'?netT(x)+'. Versuch es gleich noch mal.':x.code==='same_password'?'Das ist schon dein Passwort.':x.code==='weak_password'?'Das Passwort ist zu schwach.':'Das ging nicht ('+String(x.message).slice(0,80)+').',i)}
  finally{if(b.isConnected)b.disabled=false}}
+/* deleting the account (review 12.12.): what goes, what stays, and the current password before anything happens */
+function delSheet(){sheet(sheetHead('Konto löschen')+'<form id="dlF" novalidate><input type="email" autocomplete="username" value="'+esc(AU.email)+'" hidden>'+
+ '<p class="muted" style="margin:0 0 10px">Gelöscht werden dein Konto mit E-Mail und Benutzername, deine Freundschaften und Anfragen, Reaktionen und alles, was Freunde von dir sehen. Bei Freunden verschwindet es beim nächsten Laden, spätestens nach 14 Tagen.</p>'+
+ '<p class="muted" style="margin:0 0 14px">Es bleiben dein Training auf diesem Gerät und Sicherungen, die du gespeichert hast. Für ein neues Konto brauchst du einen neuen Einladungscode.</p>'+
+ '<label class="f">Aktuelles Passwort<input type="password" id="dlP" autocomplete="current-password"></label><p class="note warn" id="dlErr" role="alert" hidden></p>'+
+ '<button class="btn full dst" type="submit" id="dlOk" style="margin-top:14px">Konto endgültig löschen</button></form>')}
+async function delGo(){const i=$('#dlP'),b=$('#dlOk');if(!i||b.disabled)return;const er=t=>fmErr('dlErr',i,t);
+ if(!i.value)return er('Bitte gib zur Bestätigung dein aktuelles Passwort ein.');
+ b.disabled=true;
+ try{await auCheck(i.value);await rpc('hd_delete_me')}
+ catch(x){if(b.isConnected)b.disabled=false;if(x.code!=='lost')er(auChkMsg(x)||(x.code==='offline'?netT(x)+' – dein Konto ist nicht gelöscht. Versuch es gleich noch mal.':'Löschen ging nicht – dein Konto besteht weiter.'));return}
+ try{localStorage.removeItem(FXK)}catch(e){}auClear();closeSheet();render();authOpen('Dein Konto ist gelöscht. Dein Training liegt weiter auf diesem Gerät.',1)}
 /* settings → Konto (top of the settings) */
 function fxSet(){if(!FX||!AU)return '';
  return '<h2 class="gl">Konto</h2><div class="list"><div class="li"><span class="grow">Benutzername</span><span class="muted">'+esc(AU.u||'–')+'</span></div><div class="li"><span class="grow">E-Mail</span><span class="muted fxem">'+esc(AU.email)+'</span></div>'+
@@ -3409,7 +3455,7 @@ async function fxAdd(){if(FXBZ)return;const q=normName(($('#fxQ')||{}).value||FX
  catch(x){if(x.code!=='lost')FXMSG=[x.code==='offline'?netT(x)+'. Versuche es gleich noch mal.':'Das ging nicht ('+String(x.message).slice(0,80)+').',1]}
  finally{FXBZ=false}fxRe()}
 async function fxDo(fn,a,ok){if(FXBZ)return;FXBZ=true;try{await rpc(fn,a);if(ok)toast(ok)}catch(x){if(x.code!=='lost')toast(x.code==='offline'?netT(x)+' – versuche es gleich noch mal':'Das ging nicht')}finally{FXBZ=false}await fxPull(0)}
-document.addEventListener('submit',e=>{const f=e.target,id=f&&f.id;if(id==='auF'){e.preventDefault();auGo()}else if(id==='fxF'){e.preventDefault();fxAdd()}else if(id==='pwF'){e.preventDefault();pwSave()}});
+document.addEventListener('submit',e=>{const f=e.target,id=f&&f.id;if(id==='auF'){e.preventDefault();auGo()}else if(id==='fxF'){e.preventDefault();fxAdd()}else if(id==='pwF'){e.preventDefault();pwSave()}else if(id==='dlF'){e.preventDefault();delGo()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='fxQ')FXQ=t.value;
  if(AUF.includes(t.id)||t.id==='pwN'){t.removeAttribute('aria-invalid');const er=$(t.id==='pwN'?'#pwErr':'#auErr');if(er)er.hidden=true}});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
@@ -3428,9 +3474,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   case 'sPw':pwSheet();break;
   case 'sOutAll':dialog('<h2>Auf allen Geräten abmelden?</h2><p class="muted">Du wirst überall abgemeldet, auch hier – zum Beispiel, wenn jemand dein Passwort kennt. Ändere es danach. Dein Training bleibt auf diesem Gerät.</p>',auOutAll,'Abmelden',1);break;
   case 'sOut':dialog('<h2>Abmelden?</h2><p class="muted">Dein Training bleibt auf diesem Gerät. Zum Weitermachen meldest du dich wieder an.</p>',auOut,'Abmelden',1);break;
-  case 'sDel':dialog('<h2>Konto löschen?</h2><p class="muted">Dein Konto, dein Benutzername, deine Freundschaften und alles, was Freunde von dir sehen, werden gelöscht. Dein Training auf diesem Gerät bleibt. Für ein neues Konto brauchst du einen neuen Einladungscode.</p>',async()=>{
-   try{await rpc('hd_delete_me');try{localStorage.removeItem(FXK)}catch(e){}auClear();closeSheet();render();authOpen('Dein Konto ist gelöscht. Dein Training liegt weiter auf diesem Gerät.',1)}
-   catch(x){if(x.code!=='lost')toast(x.code==='offline'?netT(x)+' – Konto nicht gelöscht':'Löschen ging nicht')}},'Konto löschen',1);break;
+  case 'sDel':delSheet();break;
  }});
 addEventListener('online',()=>{if(FX)auoRun();if(FX&&AU){fxPushSoon(500);fxPull(60e3)}});
 
@@ -3613,8 +3657,8 @@ document.addEventListener('click',e=>{
   case 'bkSave':bkSave();break;
   case 'bkLoad':pickFile(bkLoad);break;
   case 'sPkgX':saveFile('dna-paket.json',JSON.stringify(PK)).then(r=>{if(r==='ok')toast('DNA-Paket gespeichert')});break;
-  case 'sPkgRm':dialog('<h2>DNA-Paket entfernen?</h2><p class="muted">Deine Ergebnisse, der Menüplan und die Rezepte verschwinden von diesem Gerät. Plan, Verlauf und Einstellungen bleiben.</p>',async()=>{try{localStorage.removeItem(PKK)}catch(e){}if(NAT)await nat('pkg.save',{json:null}).catch(()=>{});location.reload()},'Entfernen',1);break;
-  case 'rst':dialog('<h2>Alles zurücksetzen?</h2><p class="muted">Verlauf, Rekorde und Einstellungen werden gelöscht.'+(PK&&!PKIN?' Das DNA-Paket bleibt.':'')+'</p>',()=>{const keep=S.ts;S=defaults();S.week=genWeek(S.thai,S.fuss);S.mig=4;S.ts=keep;save();render();openOnb()},'Zurücksetzen',1);break;
+  case 'sPkgRm':dialog('<h2>DNA-Paket entfernen?</h2><p class="muted">Deine Ergebnisse, der Menüplan und die Rezepte verschwinden von diesem Gerät. Plan, Verlauf und Einstellungen bleiben, ebenso die Paket-Datei und Sicherungen mit Paket, wo du sie gespeichert hast.</p>',async()=>{try{localStorage.removeItem(PKK)}catch(e){}if(NAT)await nat('pkg.save',{json:null}).catch(()=>{});location.reload()},'Entfernen',1);break;
+  case 'rst':dialog('<h2>Alles zurücksetzen?</h2><p class="muted">Gelöscht werden '+(dbRef?'auf diesem Gerät und im Cloud-Speicher dieser App':'auf diesem Gerät')+': Plan, Verlauf, Rekorde, Körperwerte, Ernährung, Einstellungen und eine offene Einheit.</p><p class="muted">Es bleiben: '+[PK&&!PKIN?'das DNA-Paket':'',FX&&AU?'dein Konto':'',NAT?'Einträge in Apple Health':'','gespeicherte Sicherungen'].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' und $1')+'.'+(FX&&AU?' Einheiten und Rekorde, die Freunde von dir sehen, verschwinden beim nächsten Abgleich.':'')+'</p>',()=>{const keep=S.ts;S=defaults();S.week=genWeek(S.thai,S.fuss);S.mig=4;S.ts=keep;runDrop();save();render();openOnb()},'Zurücksetzen',1);break;
  }
 });
 document.addEventListener('input',e=>{const t=e.target;
